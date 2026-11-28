@@ -1,2 +1,2 @@
-# CareerHub
-Student Career &amp; Internship Platform
+# ATHAR
+Volunteering &amp; Community Initiatives Platform
