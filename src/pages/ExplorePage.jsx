@@ -10,7 +10,7 @@ import { EXPLORE_PATH } from '../data/navigation.js'
 import { usePageTitle } from '../hooks/usePageTitle.js'
 import { useLanguage } from '../i18n/useLanguage.js'
 import { useRouter } from '../router/useRouter.js'
-import { compareEventDates } from '../utils/availability.js'
+import { compareEventDates, isPastEvent, parseEventDate } from '../utils/availability.js'
 import { filterInitiatives } from '../utils/search.js'
 import './ExplorePage.css'
 
@@ -28,7 +28,10 @@ function readFilters(search) {
   }
 }
 
-const byDate = (a, b) => compareEventDates(a.date, b.date)
+// Upcoming initiatives first, then ended ones, then those without a valid date;
+// earliest first within each group. The list never opens with an ended initiative.
+const dateGroup = (date) => (parseEventDate(date) === null ? 2 : isPastEvent(date) ? 1 : 0)
+const byDate = (a, b) => dateGroup(a.date) - dateGroup(b.date) || compareEventDates(a.date, b.date)
 
 export default function ExplorePage() {
   const { t } = useLanguage()

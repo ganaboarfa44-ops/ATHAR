@@ -1,122 +1,218 @@
-ATHAR – Volunteer & Community Initiatives Platform
+# ATHAR – Volunteer & Community Initiatives Platform
 
 ATHAR is a web platform designed to connect volunteers with community initiatives and make it easier for people to discover opportunities to contribute to their communities.
 
-The platform aims to encourage social participation by providing a simple and accessible experience for exploring initiatives, joining volunteer activities, and tracking volunteer contributions.
+ATHAR is a frontend graduation project developed as part of the Digital Egypt Pioneers Initiative (DEPI). It is a single-page React application that runs entirely in the browser: accounts and registrations are stored in the browser's Local Storage, and the initiatives shown are sample data for demonstration.
 
-Project Overview
+## Features
 
-ATHAR is a frontend graduation project developed as part of the Digital Egypt Pioneers Initiative (DEPI).
+### Home
+- Hero section with calls to action, four featured initiatives, "ATHAR at a glance" statistics (labelled as demo values), the "Why ATHAR?" section (the navbar's "About Us" link scrolls to it) and a closing call to action.
 
-The platform focuses on creating a user-friendly space where volunteers can discover meaningful opportunities and engage with community activities across different governorates in Egypt.
+### Explore Initiatives (`/initiatives`)
+- Search by title, description, category or governorate, in English or Arabic (Arabic letter variants and diacritics are normalised, so "اسيوط" also finds "أسيوط").
+- Filter by category (Education, Environment, Health, Community Support) and by governorate (all 27 Egyptian governorates).
+- Filters are kept in the URL, so filtered results can be shared, refreshed and reached with the browser's Back button.
+- Results count, "clear filters", and an empty state when nothing matches.
+- Upcoming initiatives are listed first (soonest first), then ended ones, then any without an announced date.
 
-Main Objectives
+### Initiative details (`/initiatives/:id`)
+- Description, category, governorate, date, duration, volunteers needed and spots left.
+- A join panel (see below), related initiatives from the same category, and a "not found" state for unknown initiatives.
 
-- Make volunteering opportunities easier to discover.
-- Connect volunteers with community initiatives.
-- Encourage active participation in social activities.
-- Provide an organized experience for exploring and joining initiatives.
-- Highlight volunteer contributions and achievements.
+### Accounts
+- **Register** (`/register`): full name (at least 2 characters), email, password (at least 8 characters) and confirmation, with inline validation and duplicate-email detection (case- and space-insensitive).
+- **Log in** (`/login`) and **log out**. Logging out ends the session only; accounts and registrations stay saved.
+- After logging in or registering, visitors return to the page they came from (for example the initiative they wanted to join).
+- The session survives a page refresh and stays in sync across open tabs.
 
-Planned Features
+### Joining and cancelling
+- Visitors are asked to log in or register before joining; nothing is joined automatically.
+- Logged-in volunteers join from the initiative's details page and can cancel with a confirmation dialog, either there or from My Initiatives.
+- **Capacity:** each initiative has a number of volunteer spots (`volunteersNeeded`). Spots left = spots − volunteers who joined. A full initiative shows **Full** and cannot be joined; cancelling frees a spot immediately.
+- **Dates:** an initiative can be joined until the end of its date (the volunteer's local date). From the next day it shows **Ended** and cannot be joined. An initiative without a valid date shows **Not open yet** and cannot be joined until its date is announced.
+- These rules are enforced when joining (not only by disabling the button), so an out-of-date page cannot overbook or join an ended initiative.
+- Cancelling is always possible; the confirmation explains when re-joining will not be possible (for example after an initiative has ended).
+- A **Joined** badge marks the initiatives the logged-in volunteer has joined on Home, Explore and related-initiative cards.
 
-The project is being developed with the following features:
+### My Initiatives (`/my-initiatives`)
+- Protected page (visitors are sent to Log in and brought back afterwards).
+- Lists the initiatives the volunteer joined, sorted by date, with the date they joined and a cancel action, or an empty state with a link to Explore.
 
-- Home Page: Introduces ATHAR and highlights featured initiatives.
-- Explore Initiatives: Displays available initiatives with search and filtering options.
-- Initiative Details: Shows initiative information and volunteering opportunities.
-- Volunteer Dashboard: Provides an overview of volunteer activities and contributions.
-- Achievements: Highlights volunteer milestones and achievements.
+### English and Arabic
+- Full English and Arabic interface with right-to-left layout for Arabic, Arabic plural forms and Arabic-Indic digits.
+- The chosen language is remembered (`athar.language` in Local Storage) and applied before the page renders, so there is no layout flash.
 
-Note: Features are being implemented progressively during project development.
+### Quality
+- Responsive layout for mobile, tablet and desktop.
+- Accessibility: skip link, keyboard-friendly navigation and dialogs, visible focus, labelled form fields with announced errors, and status messages for screen readers.
+- An error boundary shows a friendly, translated "Something went wrong" screen with a retry action instead of a blank page.
+- A 404 page for unknown addresses.
 
-Technology Stack
+## Technology Stack
 
-- React
-- Vite
-- JavaScript (ES6+)
-- HTML5
-- CSS3
-- Local Storage
-- Git & GitHub
+- React 19 and Vite 8 (JavaScript, ES modules)
+- CSS (no UI framework) and inline SVG icons
+- Local Storage for accounts, sessions, registrations and the language preference
+- A small custom client-side router (History API)
+- ESLint
+- Browser tests that drive headless Chrome through the DevTools Protocol, and unit tests with Node's built-in test runner (no extra test packages)
 
-Getting Started
+## Getting Started
 
-Follow these steps to run the project locally.
+### Prerequisites
 
-Prerequisites
-
-Make sure you have installed:
-
-- Node.js
+- **Node.js 22 or newer** (the test tools use Node's built-in `fetch`, `WebSocket` and test runner)
 - npm
 - Git
+- Google Chrome or Microsoft Edge (only needed for the browser tests)
 
-Installation
+### Installation
 
 1. Clone the repository:
-   
+
+   ```bash
    git clone https://github.com/ganaboarfa44-ops/ATHAR.git
+   ```
 
 2. Navigate to the project directory:
-   
-   cd athar-platform
+
+   ```bash
+   cd ATHAR
+   ```
 
 3. Install dependencies:
-   
+
+   ```bash
    npm install
+   ```
 
 4. Start the development server:
-   
+
+   ```bash
    npm run dev
+   ```
 
-5. Open the local URL displayed in your terminal, usually:
-   
-   http://localhost:5173/
+5. Open the local URL shown in the terminal, usually http://localhost:5173/
 
-Running the Tests
+## npm Scripts
 
-The browser tests drive a real headless Chrome (or Edge) over the DevTools Protocol, so no extra packages are needed. They require Node.js 22 or newer and Google Chrome installed (or set CHROME_PATH to the browser executable).
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the Vite development server |
+| `npm run build` | Build the production app into `dist/` |
+| `npm run preview` | Serve the production build locally |
+| `npm run lint` | Run ESLint |
+| `npm test` | Build the app, run the unit tests, then run every browser test suite |
+| `npm run test:unit` | Run the unit tests only (`tests/unit/`) |
+| `npm run test:e2e` | Run the browser test suites against the existing `dist/` (no rebuild) |
+| `npm run test:harness` | Test the browser-test runner itself (startup retries and cleanup) |
 
-   npm test
+### Running the tests
 
-This builds the app, serves dist/ locally and runs every suite (Home, Explore, Initiative Details, accounts, joining and My Initiatives, and the error boundary's "Something went wrong" screen, in English and Arabic, on desktop and mobile widths). It exits with an error if any check fails. The error boundary's component tests use a small test page in tests/e2e/fixtures/, served by a temporary Vite dev server that the runner starts and stops itself.
+```bash
+npm test
+```
+
+This builds the app, runs the unit tests (availability rules, rolling sample dates) and then the browser suites in headless Chrome or Edge: Home, Explore, Initiative Details, accounts, joining, cancelling, My Initiatives, capacity and date rules, Joined badges and the error boundary, in English and Arabic, on desktop, tablet and mobile widths. It exits with an error if any check fails.
 
 Useful variations:
 
-   npm run test:e2e                 run the suites against the existing dist/ (no rebuild)
-   npm run test:e2e -- auth         run only suites whose file name contains "auth"
-   npm run test:e2e -- --screenshots   also save screenshots to tests/e2e/screenshots/
-   npm run test:harness             test the test runner itself (startup retries, cleanup on failure/Ctrl+C)
+```bash
+npm run test:e2e -- capacity          # only suites whose file name contains "capacity"
+npm run test:e2e -- --screenshots     # also save screenshots to tests/e2e/screenshots/
+```
 
-Pressing Ctrl+C during a run stops the test server and the browsers that run started, and deletes their temporary profiles. Other Chrome windows and "npm run dev" are not affected.
+Notes:
 
-Project Structure
+- If Chrome is not found automatically, set `CHROME_PATH` to a Chrome or Edge executable.
+- The browser tests fix the browser's date to 30 November 2026, so results do not depend on the day they run.
+- The production build is served on port 4173 (or the next free port). Suites that need test pages from `tests/e2e/fixtures/` get a temporary Vite dev server on port 4180 (or the next free port). Your own `npm run dev` is not affected.
+- Pressing Ctrl+C during a run stops the test servers and the browsers that run started, and deletes their temporary profiles.
 
-athar-platform/
-├── public/
-├── src/
-│   ├── assets/
-│   ├── App.jsx
-│   ├── App.css
-│   ├── index.css
-│   └── main.jsx
-├── index.html
+## Project Structure
+
+```
+ATHAR/
+├── index.html               # Page shell, fonts, early language/RTL setup
+├── vercel.json              # Vercel SPA routing fallback
+├── vite.config.js
+├── eslint.config.js
 ├── package.json
-└── README.md
+├── public/                  # Static files (site icon)
+├── src/
+│   ├── main.jsx             # Entry point
+│   ├── App.jsx              # Providers, routes, layout, error boundaries
+│   ├── App.css, index.css   # Styles and design tokens
+│   ├── assets/              # Images (hero illustration)
+│   ├── auth/                # Session and registration state (AuthProvider, useAuth)
+│   ├── components/          # Navbar, Footer, cards, join panel, dialogs, forms, error boundary…
+│   ├── data/                # Sample initiatives, governorates, navigation paths
+│   ├── hooks/               # usePageTitle, useFocusAfterRender
+│   ├── i18n/                # English/Arabic translations and language provider
+│   ├── notice/              # Toast notifications
+│   ├── pages/               # Home, Explore, Initiative Details, Login, Register, My Initiatives, Not Found
+│   ├── router/              # Client-side router and Link
+│   ├── services/            # Local Storage access, accounts, passwords, registrations
+│   └── utils/               # Availability/date rules, search, validation, safe redirects
+└── tests/
+    ├── unit/                # Node unit tests
+    ├── e2e/                 # Browser test runner, harness, suites and fixtures
+    └── harness/             # Tests for the browser-test runner
+```
 
-The project structure may evolve as development continues.
+## Data and Storage
 
-Team
+Everything is stored in the browser's Local Storage under these keys:
+
+| Key | Contents |
+| --- | --- |
+| `athar_users` | Registered accounts (name, normalised email, salted password hash) |
+| `athar_current_user` | The current session |
+| `athar_initiative_registrations` | Who joined which initiative, and when |
+| `athar.language` | The chosen language (`en` or `ar`) |
+
+Corrupted or unavailable storage never crashes the app: invalid data is ignored, and if storage is blocked the app keeps working in memory for the current visit and shows a warning.
+
+### Sample initiatives and dates
+
+The twelve initiatives in `src/data/initiatives.js` are illustrative samples (they are labelled as samples in the interface). So that the demo never goes out of date, their dates are calculated from the day the app is opened instead of being fixed:
+
+- one initiative ended 10 days ago (to show the **Ended** state),
+- one takes place today (still open all day),
+- the others are 12 to 96 days ahead,
+- "Ramadan Food Boxes" is on the next 6 Ramadan in the Umm al-Qura calendar (or 75 days ahead in a browser without that calendar).
+
+As a result, the dates shown move forward from one day to the next.
+
+## Deployment (Vercel)
+
+The app is a static single-page application. `vercel.json` rewrites every path to `index.html` so that addresses such as `/initiatives/nile-cleanup` work when opened directly or refreshed; existing files (scripts, styles, icons) are served as usual.
+
+To deploy:
+
+1. Push the code to GitHub.
+2. In Vercel, choose **Add New → Project** and import the repository.
+3. Keep the detected settings: framework **Vite**, build command `npm run build`, output directory `dist`.
+4. Deploy. Vercel builds the production branch (usually `main`) and gives you a URL.
+5. Check a deep link: open `/initiatives/nile-cleanup` directly and refresh the page.
+
+Any other static host works too, as long as unknown paths fall back to `index.html`.
+
+## Known Limitations
+
+- **Accounts are local to one browser.** Accounts, sessions and registrations live in that browser's Local Storage. They are not shared between browsers or devices, and clearing site data removes them.
+- **Not real security.** Passwords are hashed (SHA-256 with a salt where Web Crypto is available) only to avoid storing plain text. Anyone with access to the browser can read or change the data. The registration page warns users not to use a real password.
+- **Capacity counts accounts in the same browser only**, because there is no server. If two tabs save at exactly the same moment, one registration can be lost (an initiative is never overbooked).
+- **Dates follow the device.** "Today" is the date on the volunteer's device, in its time zone, so a wrong device clock or time zone changes which initiatives are ended. A page left open past midnight updates its status on the next action or reload.
+- **Sample dates move with today** (see above), so an initiative someone joined shows a later date on a later day.
+- **The Ramadan date uses the Umm al-Qura calendar**, which can differ by a day from the start of Ramadan announced in Egypt.
+- **Fonts** are loaded from Google Fonts; without internet access the system fonts are used instead.
+
+## Team
 
 Developed by a six-member team as part of the Digital Egypt Pioneers Initiative (DEPI).
 
-Project Status
+## Repository
 
-In Progress
-
-ATHAR is currently under development. New features, improvements, and interface updates are being added throughout the project.
-
-Repository
-
-"ATHAR – GitHub Repository" (https://github.com/ganaboarfa44-ops/ATHAR)
+[ATHAR – GitHub Repository](https://github.com/ganaboarfa44-ops/ATHAR)

@@ -49,7 +49,7 @@ export default async function authSuite({ page, check }) {
   await ev('window.__spa = 1')
   await clickText('.nav__actions a', 'Login')
   check('Login opens via SPA navigation', (await path()) === '/login' && (await ev('window.__spa')) === 1)
-  check('Login page title + h1', (await text('h1')) === 'Log in to ATHAR' && (await ev('document.title')) === 'Log in to ATHAR | ATHAR')
+  check('Login page title + h1', (await text('h1')) === 'Log in to ATHAR' && (await ev('document.title')) === 'Login | ATHAR', await ev('document.title'))
   check('Demo password warning visible', /Never use a real password/.test(await text('.auth__demo')))
   await shot('login-desktop-en')
 
@@ -287,6 +287,7 @@ export default async function authSuite({ page, check }) {
   await go('/login')
   await login('mariam@example.com', 'bad-password')
   check('AR: invalid credentials', (await text('.auth__alert')) === 'البريد الإلكتروني أو كلمة المرور غير صحيحة. يرجى المحاولة مرة أخرى.')
+  check('AR: login tab title', (await ev('document.title')) === 'تسجيل الدخول | ATHAR', await ev('document.title'))
   await login('mariam@example.com', 'volunteer123')
   check('AR: login notice', (await notice()) === 'مرحبًا بعودتك يا Mariam Hassan! تم تسجيل دخولك.', await notice())
   await go('/initiatives/nile-cleanup')

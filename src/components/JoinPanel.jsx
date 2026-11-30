@@ -24,8 +24,9 @@ import Icon from './Icon.jsx'
  *   Nothing is joined automatically — they confirm by pressing Join here.
  * - Logged in: Join button; once joined, a status + Cancel (with confirmation).
  * - Full, ended or without an announced date (and not joined): a status
- *   message and a disabled button, for visitors too. The registration service enforces the same rules, so a
- *   join from an out-of-date page is refused with a notice.
+ *   message and a disabled button, for visitors too. The registration
+ *   service enforces the same rules, so a join from an out-of-date page is
+ *   refused with a notice.
  *
  * `availability` comes from useAuth().getAvailability(initiative).
  */

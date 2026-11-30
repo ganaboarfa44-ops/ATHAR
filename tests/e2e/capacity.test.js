@@ -142,8 +142,9 @@ export default async function capacitySuite({ page, check }) {
     [await cardDate('vision-screening'), await cardDate('home-repairs'), await cardDate('nile-cleanup')].join(' '),
   )
   check(
-    'Explore sorted by date: ended first, then today',
-    (await ev(`[...document.querySelectorAll('.explore__grid .card__action')].slice(0,2).map(a=>a.getAttribute('href')).join(' ')`)) === '/initiatives/home-repairs /initiatives/vision-screening',
+    'Explore order: upcoming first (today, then soonest), ended last',
+    (await ev(`(()=>{const h=[...document.querySelectorAll('.explore__grid .card__action')].map(a=>a.getAttribute('href').split('/').pop());return [h[0],h[1],h[h.length-1]].join(' ')})()`)) === 'vision-screening nile-cleanup home-repairs',
+    await ev(`[...document.querySelectorAll('.explore__grid .card__action')].map(a=>a.getAttribute('href').split('/').pop()).join(', ')`),
   )
 
   // ---------- Dates: an initiative dated today can be joined

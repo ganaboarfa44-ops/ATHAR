@@ -48,7 +48,11 @@ export default async function availabilityEdgeCasesSuite({ page, check }) {
   check('Explore renders with broken data (no crash)', !(await crashed()) && (await ev(`document.querySelectorAll('.explore__grid .card').length`)) === 16)
   const order = await cardOrder()
   check('Unknown dates are sorted after all valid dates', JSON.stringify(order.slice(-3)) === JSON.stringify(UNKNOWN), order.join(', '))
-  check('Valid dates stay in date order (past first)', order[0] === 'home-repairs' && order[1] === 'vision-screening' && order[2] === 'test-missing-numbers', order.slice(0, 3).join(', '))
+  check(
+    'Upcoming first in date order, then ended, then unknown dates',
+    order[0] === 'vision-screening' && order[1] === 'test-missing-numbers' && order[2] === 'nile-cleanup' && order[order.length - 4] === 'home-repairs',
+    order.join(', '),
+  )
   for (const id of UNKNOWN) {
     check(
       `Card ${id}: "Date to be announced" and "Not open yet"`,

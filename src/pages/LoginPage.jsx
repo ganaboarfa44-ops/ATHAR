@@ -21,7 +21,8 @@ export default function LoginPage() {
   const { user, login } = useAuth()
   const notify = useNotice()
   const { location, navigate } = useRouter()
-  usePageTitle(t('auth.login.title'))
+  // The heading already says "Log in to ATHAR"; the tab adds "| ATHAR" itself.
+  usePageTitle(t('nav.login'))
 
   const [values, setValues] = useState({ email: '', password: '' })
   const [errors, setErrors] = useState({})

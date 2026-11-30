@@ -1862,7 +1862,7 @@
   word-break: break-word;
 }
 
-/* ---------- Initiative availability (spots left / full / ended) ---------- */
+/* ---------- Initiative availability (spots left / full / ended / date not announced) ---------- */
 .availability--full,
 .availability--ended,
 .availability--unscheduled {
