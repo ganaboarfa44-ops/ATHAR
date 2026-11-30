@@ -1,6 +1,9 @@
 import { useEffect } from 'react'
 import { AuthProvider } from './auth/AuthProvider.jsx'
 import { useAuth } from './auth/useAuth.js'
+import AppErrorBoundary from './components/AppErrorBoundary.jsx'
+import ErrorBoundary from './components/ErrorBoundary.jsx'
+import ErrorFallback from './components/ErrorFallback.jsx'
 import Footer from './components/Footer.jsx'
 import Navbar from './components/Navbar.jsx'
 import { LOGIN_PATH, withRedirect } from './data/navigation.js'
@@ -68,7 +71,15 @@ function Layout() {
       </a>
       <Navbar />
       <main id="main-content" tabIndex={-1}>
-        {blocked ? <RedirectToLogin /> : <Page key={location.pathname} params={params} />}
+        {/* A page that crashes shows a friendly message; navbar and footer keep working,
+            and navigating to another page clears the error. */}
+        <ErrorBoundary
+          name="Page"
+          resetKeys={[location.pathname]}
+          fallback={({ error, reset }) => <ErrorFallback error={error} onRetry={reset} />}
+        >
+          {blocked ? <RedirectToLogin /> : <Page key={location.pathname} params={params} />}
+        </ErrorBoundary>
       </main>
       <Footer />
     </>
@@ -77,14 +88,16 @@ function Layout() {
 
 export default function App() {
   return (
-    <LanguageProvider>
-      <RouterProvider>
-        <AuthProvider>
-          <NoticeProvider>
-            <Layout />
-          </NoticeProvider>
-        </AuthProvider>
-      </RouterProvider>
-    </LanguageProvider>
+    <AppErrorBoundary>
+      <LanguageProvider>
+        <RouterProvider>
+          <AuthProvider>
+            <NoticeProvider>
+              <Layout />
+            </NoticeProvider>
+          </AuthProvider>
+        </RouterProvider>
+      </LanguageProvider>
+    </AppErrorBoundary>
   )
 }

@@ -80,7 +80,7 @@ The browser tests drive a real headless Chrome (or Edge) over the DevTools Proto
 
    npm test
 
-This builds the app, serves dist/ locally and runs every suite (Home, Explore, Initiative Details, accounts, joining and My Initiatives, in English and Arabic, on desktop and mobile widths). It exits with an error if any check fails.
+This builds the app, serves dist/ locally and runs every suite (Home, Explore, Initiative Details, accounts, joining and My Initiatives, and the error boundary's "Something went wrong" screen, in English and Arabic, on desktop and mobile widths). It exits with an error if any check fails. The error boundary's component tests use a small test page in tests/e2e/fixtures/, served by a temporary Vite dev server that the runner starts and stops itself.
 
 Useful variations:
 

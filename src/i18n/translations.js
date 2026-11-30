@@ -291,6 +291,13 @@ export const translations = {
       home: 'Back to Home',
       explore: 'Explore Initiatives',
     },
+    errorBoundary: {
+      title: 'Something went wrong',
+      text: 'An unexpected problem stopped this page from loading. You can try again, or go back to the home page.',
+      retry: 'Try again',
+      home: 'Back to Home',
+      details: 'Technical details (development only)',
+    },
   },
   ar: {
     meta: {
@@ -606,6 +613,13 @@ export const translations = {
       text: 'عذرًا، لم نتمكن من العثور على الصفحة التي تبحث عنها.',
       home: 'العودة إلى الرئيسية',
       explore: 'استكشف المبادرات',
+    },
+    errorBoundary: {
+      title: 'حدث خطأ ما',
+      text: 'حالت مشكلة غير متوقعة دون تحميل هذه الصفحة. يمكنك المحاولة مرة أخرى أو العودة إلى الصفحة الرئيسية.',
+      retry: 'حاول مرة أخرى',
+      home: 'العودة إلى الرئيسية',
+      details: 'تفاصيل تقنية (لبيئة التطوير فقط)',
     },
   },
 }

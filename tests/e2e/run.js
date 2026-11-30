@@ -9,6 +9,10 @@
  * Each suite gets a fresh headless Chrome with an empty profile, so suites
  * never share Local Storage. Exit code is 1 if any check fails.
  *
+ * Suites run against the production build (dist/) unless they export
+ * `server = 'dev'`; those get a Vite dev server (started only when needed) so
+ * they can load test fixtures from tests/e2e/fixtures/.
+ *
  * Ctrl+C (or SIGTERM) stops the preview server and every Chrome this run
  * launched, deletes their temp profiles, and exits with 130 (143 for SIGTERM).
  * Nothing else is touched: other Chrome windows or `npm run dev` keep running.
@@ -16,7 +20,7 @@
 import { existsSync, readdirSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { preview } from 'vite'
+import { createServer, preview } from 'vite'
 import { activeBrowserCount, createReporter, disposeAllBrowsersSync, installCleanupHandlers, openPage } from './harness.js'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -43,12 +47,35 @@ if (suiteFiles.length === 0) {
 
 // Only this run's own server and browsers are cleaned up on interrupt/exit.
 let server
+let devServer
 installCleanupHandlers({
   onInterrupt: () => {
-    server?.httpServer?.closeAllConnections?.()
-    server?.httpServer?.close()
+    for (const running of [server, devServer]) {
+      running?.httpServer?.closeAllConnections?.()
+      running?.httpServer?.close()
+    }
   },
 })
+
+/** Start this run's own Vite dev server on first use (never the user's `npm run dev`). */
+async function devBaseUrl() {
+  if (!devServer) {
+    // preview() sets NODE_ENV=production for this process; the dev server must
+    // run in development mode (import.meta.env.DEV, React's development build).
+    process.env.NODE_ENV = 'development'
+    devServer = await createServer({
+      root,
+      mode: 'development',
+      logLevel: 'silent',
+      cacheDir: 'node_modules/.vite-e2e', // separate from the cache `npm run dev` uses
+      optimizeDeps: { entries: ['tests/e2e/fixtures/**/*.html'] },
+      server: { port: 4180, strictPort: false, open: false, hmr: false, watch: null },
+    })
+    await devServer.listen()
+    console.log(`(dev server for fixtures at ${devServer.resolvedUrls.local[0]})`)
+  }
+  return devServer.resolvedUrls.local[0].replace(/\/$/, '')
+}
 
 server = await preview({ root, logLevel: 'silent', preview: { port: 4173, strictPort: false, open: false } })
 const baseUrl = (server.resolvedUrls?.local?.[0] ?? 'http://localhost:4173/').replace(/\/$/, '')
@@ -62,6 +89,7 @@ try {
 } finally {
   disposeAllBrowsersSync() // no-op normally: every suite closes its own browser
   await server.close()
+  await devServer?.close()
 }
 
 console.log(totalFailed === 0 ? `All ${totalPassed} checks passed.` : `${totalFailed} failed, ${totalPassed} passed.`)
@@ -84,7 +112,7 @@ async function runSuites() {
     let page
     let crash
     try {
-      page = await openPage({ baseUrl, screenshotDir })
+      page = await openPage({ baseUrl: suite.server === 'dev' ? await devBaseUrl() : baseUrl, screenshotDir })
       let timer
       await Promise.race([
         suite.default({ page, check }),
