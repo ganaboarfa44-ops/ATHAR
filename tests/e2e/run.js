@@ -13,6 +13,11 @@
  * `server = 'dev'`; those get a Vite dev server (started only when needed) so
  * they can load test fixtures from tests/e2e/fixtures/.
  *
+ * The browser's date is fixed to TEST_TODAY (time of day still runs) so date
+ * rules like "this initiative has ended" give the same results on any day the
+ * tests run. A suite can export `today` to start from another date, and call
+ * page.setToday() to move it.
+ *
  * Ctrl+C (or SIGTERM) stops the preview server and every Chrome this run
  * launched, deletes their temp profiles, and exits with 130 (143 for SIGTERM).
  * Nothing else is touched: other Chrome windows or `npm run dev` keep running.
@@ -29,6 +34,11 @@ const args = process.argv.slice(2)
 const filters = args.filter((arg) => !arg.startsWith('--'))
 const screenshotDir = args.includes('--screenshots') ? join(here, 'screenshots') : undefined
 const SUITE_TIMEOUT_MS = 5 * 60 * 1000
+/**
+ * The sample initiative dates roll with "today" (data/initiatives.js); with this
+ * fixed date they are the same on every run (e.g. nile-cleanup on 2026-12-12).
+ */
+const TEST_TODAY = '2026-11-30'
 
 if (!existsSync(join(root, 'dist', 'index.html'))) {
   console.error('dist/ not found. Run "npm run build" first (or use "npm test", which builds for you).')
@@ -112,7 +122,11 @@ async function runSuites() {
     let page
     let crash
     try {
-      page = await openPage({ baseUrl: suite.server === 'dev' ? await devBaseUrl() : baseUrl, screenshotDir })
+      page = await openPage({
+        baseUrl: suite.server === 'dev' ? await devBaseUrl() : baseUrl,
+        screenshotDir,
+        today: suite.today ?? TEST_TODAY,
+      })
       let timer
       await Promise.race([
         suite.default({ page, check }),

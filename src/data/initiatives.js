@@ -6,7 +6,19 @@
  * Text fields are bilingual ({ en, ar }) and resolved with `pick()` from
  * useLanguage(). `category` is a key into translations.categories and
  * `governorate` is an id from data/governorates.js.
+ *
+ * Dates are rolling: each `date` is a fixed number of days from the day the
+ * app is opened (relativeDateKey(offset), local time), so the sample data
+ * never goes stale. The offsets are deterministic:
+ *   -10        home-repairs (already ended, shows the "Ended" state)
+ *     0        vision-screening (takes place today, still open all day)
+ *   12 to 96   every other initiative (upcoming)
+ * except ramadan-boxes, which is on the next 6 Ramadan (Umm al-Qura calendar,
+ * always upcoming), or 75 days ahead where the browser lacks that calendar.
+ * Measured from 30 Nov 2026 (the browser tests' fixed "today") the upcoming
+ * ones give the dates the sample data was written with.
  */
+import { nextRamadanDateKey, relativeDateKey } from '../utils/availability.js'
 
 export const CATEGORIES = ['education', 'environment', 'health', 'community']
 
@@ -16,7 +28,7 @@ export const initiatives = [
     featured: true,
     category: 'environment',
     governorate: 'cairo',
-    date: '2026-12-12',
+    date: relativeDateKey(12),
     durationHours: 4,
     volunteersNeeded: 40,
     title: { en: 'Nile Corniche Clean-Up Day', ar: 'يوم تنظيف كورنيش النيل' },
@@ -34,7 +46,7 @@ export const initiatives = [
     featured: true,
     category: 'community',
     governorate: 'assiut',
-    date: '2026-12-19',
+    date: relativeDateKey(19),
     durationHours: 6,
     volunteersNeeded: 25,
     title: { en: 'Warm Winter Blanket Drive', ar: 'حملة بطاطين الشتاء' },
@@ -52,7 +64,7 @@ export const initiatives = [
     featured: true,
     category: 'education',
     governorate: 'sharqia',
-    date: '2027-01-09',
+    date: relativeDateKey(40),
     durationHours: 5,
     volunteersNeeded: 15,
     title: { en: 'Reading Corners for Village Schools', ar: 'أركان القراءة لمدارس القرى' },
@@ -70,7 +82,7 @@ export const initiatives = [
     featured: true,
     category: 'health',
     governorate: 'alexandria',
-    date: '2027-01-23',
+    date: relativeDateKey(54),
     durationHours: 5,
     volunteersNeeded: 20,
     title: { en: 'Community Health Awareness Day', ar: 'يوم التوعية الصحية المجتمعي' },
@@ -87,7 +99,7 @@ export const initiatives = [
     id: 'math-tutoring',
     category: 'education',
     governorate: 'dakahlia',
-    date: '2026-12-26',
+    date: relativeDateKey(26),
     durationHours: 3,
     volunteersNeeded: 12,
     title: { en: 'Weekend Math Tutoring Circles', ar: 'حلقات تقوية الرياضيات' },
@@ -104,7 +116,7 @@ export const initiatives = [
     id: 'blood-drive',
     category: 'health',
     governorate: 'gharbia',
-    date: '2027-01-16',
+    date: relativeDateKey(47),
     durationHours: 4,
     volunteersNeeded: 18,
     title: { en: 'Community Blood Donation Drive', ar: 'حملة التبرع بالدم' },
@@ -121,7 +133,7 @@ export const initiatives = [
     id: 'tree-planting',
     category: 'environment',
     governorate: 'giza',
-    date: '2027-02-06',
+    date: relativeDateKey(68),
     durationHours: 4,
     volunteersNeeded: 35,
     title: { en: 'Green Streets Tree Planting', ar: 'زراعة الأشجار في شوارعنا' },
@@ -138,7 +150,7 @@ export const initiatives = [
     id: 'ramadan-boxes',
     category: 'community',
     governorate: 'qena',
-    date: '2027-02-13',
+    date: nextRamadanDateKey(6) ?? relativeDateKey(75), // 6 Ramadan; fixed fallback without the Islamic calendar
     durationHours: 5,
     volunteersNeeded: 30,
     title: { en: 'Ramadan Food Box Packing', ar: 'تجهيز كراتين رمضان' },
@@ -155,7 +167,7 @@ export const initiatives = [
     id: 'digital-skills',
     category: 'education',
     governorate: 'minya',
-    date: '2027-02-20',
+    date: relativeDateKey(82),
     durationHours: 3,
     volunteersNeeded: 10,
     title: { en: 'Digital Skills for Seniors', ar: 'مهارات رقمية لكبار السن' },
@@ -172,7 +184,7 @@ export const initiatives = [
     id: 'beach-cleanup',
     category: 'environment',
     governorate: 'red-sea',
-    date: '2027-03-06',
+    date: relativeDateKey(96),
     durationHours: 4,
     volunteersNeeded: 30,
     title: { en: 'Red Sea Beach Clean-Up', ar: 'تنظيف شاطئ البحر الأحمر' },
@@ -189,7 +201,7 @@ export const initiatives = [
     id: 'vision-screening',
     category: 'health',
     governorate: 'sohag',
-    date: '2027-03-13',
+    date: relativeDateKey(0), // today
     durationHours: 5,
     volunteersNeeded: 14,
     title: { en: 'Vision Screening for Schoolchildren', ar: 'فحص النظر لأطفال المدارس' },
@@ -206,7 +218,7 @@ export const initiatives = [
     id: 'home-repairs',
     category: 'community',
     governorate: 'fayoum',
-    date: '2027-03-20',
+    date: relativeDateKey(-10), // already ended
     durationHours: 6,
     volunteersNeeded: 20,
     title: { en: 'Village Home Repair Week', ar: 'أسبوع ترميم منازل القرية' },

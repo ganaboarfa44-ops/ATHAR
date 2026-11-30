@@ -1,4 +1,7 @@
+import { useAuth } from '../auth/useAuth.js'
+import AvailabilityText from '../components/AvailabilityText.jsx'
 import EmptyState from '../components/EmptyState.jsx'
+import EventDate from '../components/EventDate.jsx'
 import Icon from '../components/Icon.jsx'
 import InitiativeCard, { InitiativeVisual } from '../components/InitiativeCard.jsx'
 import JoinPanel from '../components/JoinPanel.jsx'
@@ -8,13 +11,15 @@ import { EXPLORE_PATH } from '../data/navigation.js'
 import { usePageTitle } from '../hooks/usePageTitle.js'
 import { useLanguage } from '../i18n/useLanguage.js'
 import Link from '../router/Link.jsx'
+import { getCapacity } from '../utils/availability.js'
 import './InitiativeDetailsPage.css'
 
 /**
  * Initiative details (sample data) with the Join / Cancel registration panel.
  */
 export default function InitiativeDetailsPage({ params }) {
-  const { t, pick, formatDate } = useLanguage()
+  const { t, pick } = useLanguage()
+  const { getAvailability } = useAuth()
   const initiative = getInitiativeById(params.id)
   usePageTitle(initiative ? pick(initiative.title) : t('details.notFoundTitle'))
 
@@ -37,8 +42,12 @@ export default function InitiativeDetailsPage({ params }) {
     )
   }
 
-  const { category, title, summary, description, governorate, date, durationHours, volunteersNeeded } = initiative
+  const { category, title, summary, description, governorate, date, durationHours } = initiative
   const categoryLabel = t(`categories.${category}`)
+  const availability = getAvailability(initiative)
+  // Plural strings need a real number; bad or missing data shows "Not specified".
+  const capacity = getCapacity(initiative)
+  const hours = Number.isFinite(durationHours) && durationHours > 0 ? durationHours : null
   const related = initiatives.filter((item) => item.category === category && item.id !== initiative.id).slice(0, 3)
 
   return (
@@ -103,7 +112,7 @@ export default function InitiativeDetailsPage({ params }) {
                     {t('initiatives.dateLabel')}
                   </dt>
                   <dd>
-                    <time dateTime={date}>{formatDate(date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</time>
+                    <EventDate date={date} options={{ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }} />
                   </dd>
                 </div>
                 <div>
@@ -111,19 +120,28 @@ export default function InitiativeDetailsPage({ params }) {
                     <Icon name="clock" size={18} />
                     {t('details.duration')}
                   </dt>
-                  <dd>{t('details.durationValue', { count: durationHours })}</dd>
+                  <dd>{hours === null ? t('details.notSpecified') : t('details.durationValue', { count: hours })}</dd>
                 </div>
                 <div>
                   <dt>
                     <Icon name="users" size={18} />
                     {t('details.volunteersNeeded')}
                   </dt>
-                  <dd>{t('details.volunteersValue', { count: volunteersNeeded })}</dd>
+                  <dd>{capacity === null ? t('details.notSpecified') : t('details.volunteersValue', { count: capacity })}</dd>
+                </div>
+                <div className="details__availability">
+                  <dt>
+                    <Icon name="handshake" size={18} />
+                    {t('details.spotsLeft')}
+                  </dt>
+                  <dd>
+                    <AvailabilityText availability={availability} />
+                  </dd>
                 </div>
               </dl>
             </section>
 
-            <JoinPanel initiative={initiative} />
+            <JoinPanel initiative={initiative} availability={availability} />
           </aside>
         </div>
 

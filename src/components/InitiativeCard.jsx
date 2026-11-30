@@ -1,7 +1,10 @@
+import { useAuth } from '../auth/useAuth.js'
 import { getGovernorate } from '../data/governorates.js'
 import { initiativePath } from '../data/navigation.js'
 import { useLanguage } from '../i18n/useLanguage.js'
 import Link from '../router/Link.jsx'
+import AvailabilityText from './AvailabilityText.jsx'
+import EventDate from './EventDate.jsx'
 import Icon from './Icon.jsx'
 
 const CATEGORY_ICONS = {
@@ -27,8 +30,10 @@ export function InitiativeVisual({ category, size = 56, className = '' }) {
  * (used by My Initiatives to add a cancel action).
  */
 export default function InitiativeCard({ initiative, headingLevel = 3, footer, className = '' }) {
-  const { t, pick, formatDate } = useLanguage()
+  const { t, pick } = useLanguage()
+  const { getAvailability } = useAuth()
   const { id, category, title, summary, governorate, date } = initiative
+  const availability = getAvailability(initiative)
   const titleId = `initiative-${id}-title`
   const Heading = `h${headingLevel}`
 
@@ -52,7 +57,12 @@ export default function InitiativeCard({ initiative, headingLevel = 3, footer, c
           <li>
             <Icon name="calendar" size={16} />
             <span className="visually-hidden">{t('initiatives.dateLabel')}: </span>
-            <time dateTime={date}>{formatDate(date)}</time>
+            <EventDate date={date} />
+          </li>
+          <li className={`card__availability card__availability--${availability.status}`}>
+            <Icon name="users" size={16} />
+            <span className="visually-hidden">{t('initiatives.availabilityLabel')}: </span>
+            <AvailabilityText availability={availability} />
           </li>
         </ul>
 

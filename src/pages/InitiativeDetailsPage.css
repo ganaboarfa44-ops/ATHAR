@@ -237,3 +237,8 @@
 .join__browse:hover {
   color: var(--orange);
 }
+
+/* Full or ended initiative: calmer panel, the status pill says why */
+.details__panel--cta.is-closed {
+  background: linear-gradient(140deg, var(--forest), #2c4f45);
+}

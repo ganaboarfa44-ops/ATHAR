@@ -371,6 +371,18 @@ function connect(url, onEvent = () => {}, { timeoutMs = 10_000 } = {}) {
 }
 
 /**
+ * Browser script that shifts the page's clock to `today` (a "YYYY-MM-DD" local
+ * date, around noon) while time keeps running, so date rules such as "this
+ * initiative has ended" do not depend on the real date the tests run on.
+ * `window.__setToday(day)` moves it again without a reload.
+ */
+const clockScript = (today) =>
+  `(()=>{if(!window.__setToday){const Real=Date;let offset=0;` +
+  `class TestDate extends Real{constructor(...args){if(args.length===0)super(Real.now()+offset);else super(...args)}static now(){return Real.now()+offset}}` +
+  `window.__setToday=(day)=>{offset=new Real(day+'T12:00:00').getTime()-Real.now()};window.Date=TestDate}` +
+  `window.__setToday(${JSON.stringify(today)})})()`
+
+/**
  * Open a browser page bound to `baseUrl` and return the helpers the suites use.
  * `screenshotDir` (optional) enables `shot(name)`. `chromeOptions` is passed to
  * launchChrome; `afterLaunch(chrome)` is a hook the harness tests use to make a
@@ -379,7 +391,7 @@ function connect(url, onEvent = () => {}, { timeoutMs = 10_000 } = {}) {
  * If anything fails after Chrome has launched, Chrome is closed and its temp
  * profile removed before the error is rethrown.
  */
-export async function openPage({ baseUrl, screenshotDir, chromeOptions, afterLaunch } = {}) {
+export async function openPage({ baseUrl, screenshotDir, chromeOptions, afterLaunch, today } = {}) {
   const chrome = await launchChrome(chromeOptions)
   let connection
   try {
@@ -388,6 +400,7 @@ export async function openPage({ baseUrl, screenshotDir, chromeOptions, afterLau
     const page = createPage({ baseUrl, screenshotDir, chrome, connection })
     await connection.send('Page.enable')
     await connection.send('Runtime.enable')
+    if (today) await page.setToday(today)
     return page
   } catch (error) {
     connection?.ws.close()
@@ -437,12 +450,24 @@ function createPage({ baseUrl, screenshotDir, chrome, connection }) {
 
   if (screenshotDir) mkdirSync(screenshotDir, { recursive: true })
 
+  let clockScriptId
   const page = {
     baseUrl,
     errors,
     send,
     ev,
     ready,
+    /**
+     * Pretend today is `day` ("YYYY-MM-DD") in the browser: applies to the
+     * current page immediately (already-rendered UI is not refreshed) and to
+     * every page loaded afterwards.
+     */
+    setToday: async (day) => {
+      if (clockScriptId) await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: clockScriptId })
+      const { result } = await send('Page.addScriptToEvaluateOnNewDocument', { source: clockScript(day) })
+      clockScriptId = result.identifier
+      await ev(clockScript(day))
+    },
     /** Load a path (full page load) and wait until React has rendered. */
     go: async (path) => {
       await send('Page.navigate', { url: baseUrl + path })

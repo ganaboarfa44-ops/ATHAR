@@ -1861,3 +1861,31 @@
   white-space: pre-wrap;
   word-break: break-word;
 }
+
+/* ---------- Initiative availability (spots left / full / ended) ---------- */
+.availability--full,
+.availability--ended,
+.availability--unscheduled {
+  display: inline-block;
+  padding: 0.1rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.availability--full {
+  background: #fbeadb;
+  color: #8a4310;
+}
+.availability--ended,
+.availability--unscheduled {
+  background: #ebe9e2;
+  color: var(--muted);
+}
+.card__availability--open {
+  font-weight: 600;
+}
+.event-date--unknown {
+  font-style: italic;
+  color: var(--muted);
+}

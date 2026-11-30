@@ -2,9 +2,10 @@
  * Error Boundary integrated in the real app (production build).
  *
  * The app has no test hooks, so the suite makes a real page crash while it
- * renders: it wraps Intl.PluralRules so it throws on demand. The Explore page
- * uses it for its results count, so Explore fails to render while Home,
- * the navbar and the footer keep working.
+ * renders: it wraps Intl.PluralRules so it throws on demand, but only on
+ * /initiatives. The Explore page uses it (results count), so Explore fails to
+ * render while Home (whose cards also use plurals), the navbar and the footer
+ * keep working.
  */
 export const name = 'P0: Error Boundary (in the app)'
 
@@ -13,7 +14,7 @@ const CRASH_MESSAGE = 'ATHAR test crash'
 // Installs the switchable crash (idempotent) and sets it on/off.
 const crashScript = (on) =>
   `(()=>{if(!window.__realPluralRules){const Real=Intl.PluralRules;window.__realPluralRules=Real;` +
-  `const Fake=function(...args){if(window.__crash)throw new Error('${CRASH_MESSAGE}');return new Real(...args)};` +
+  `const Fake=function(...args){if(window.__crash&&location.pathname==='/initiatives')throw new Error('${CRASH_MESSAGE}');return new Real(...args)};` +
   `Fake.prototype=Real.prototype;Fake.supportedLocalesOf=Real.supportedLocalesOf;Intl.PluralRules=Fake}` +
   `window.__crash=${on}})()`
 

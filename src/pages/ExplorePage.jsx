@@ -10,6 +10,7 @@ import { EXPLORE_PATH } from '../data/navigation.js'
 import { usePageTitle } from '../hooks/usePageTitle.js'
 import { useLanguage } from '../i18n/useLanguage.js'
 import { useRouter } from '../router/useRouter.js'
+import { compareEventDates } from '../utils/availability.js'
 import { filterInitiatives } from '../utils/search.js'
 import './ExplorePage.css'
 
@@ -27,7 +28,7 @@ function readFilters(search) {
   }
 }
 
-const byDate = (a, b) => a.date.localeCompare(b.date)
+const byDate = (a, b) => compareEventDates(a.date, b.date)
 
 export default function ExplorePage() {
   const { t } = useLanguage()

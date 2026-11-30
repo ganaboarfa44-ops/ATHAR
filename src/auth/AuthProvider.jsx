@@ -6,16 +6,29 @@ import {
   registerUser,
   startSession,
 } from '../services/authService.js'
-import { addRegistration, getUserRegistrations, removeRegistration } from '../services/registrationService.js'
+import {
+  addRegistration,
+  getRegistrationCounts,
+  getUserRegistrations,
+  removeRegistration,
+} from '../services/registrationService.js'
 import { STORAGE_KEYS, isPersistentStorage } from '../services/storage.js'
+import { getAvailability as computeAvailability } from '../utils/availability.js'
 import { AuthContext } from './AuthContext.js'
 
 const WATCHED_KEYS = new Set(Object.values(STORAGE_KEYS))
 
-/** Read the session and its registrations from storage in one go. */
+/**
+ * Read the session, its registrations and the volunteer count of every
+ * initiative (all accounts) from storage in one go.
+ */
 function readSnapshot() {
   const user = getCurrentUser()
-  return { user, registrations: user ? getUserRegistrations(user.id) : [] }
+  return {
+    user,
+    registrations: user ? getUserRegistrations(user.id) : [],
+    registrationCounts: getRegistrationCounts(),
+  }
 }
 
 /**
@@ -25,7 +38,7 @@ function readSnapshot() {
 export function AuthProvider({ children }) {
   const [snapshot, setSnapshot] = useState(readSnapshot)
   const refresh = useCallback(() => setSnapshot(readSnapshot()), [])
-  const { user, registrations } = snapshot
+  const { user, registrations, registrationCounts } = snapshot
 
   // Keep several open tabs in sync (login/logout/join in another tab).
   useEffect(() => {
@@ -71,6 +84,12 @@ export function AuthProvider({ children }) {
     [registrations],
   )
 
+  /** Spots left / full / ended for an initiative, using today's date (see utils/availability.js). */
+  const getAvailability = useCallback(
+    (initiative) => computeAvailability(initiative, registrationCounts[initiative?.id] ?? 0),
+    [registrationCounts],
+  )
+
   const joinInitiative = useCallback(
     (initiativeId) => {
       // Always re-read the session: it may have ended in another tab.
@@ -110,10 +129,11 @@ export function AuthProvider({ children }) {
       login,
       logout,
       getRegistration,
+      getAvailability,
       joinInitiative,
       cancelRegistration,
     }),
-    [user, registrations, register, login, logout, getRegistration, joinInitiative, cancelRegistration],
+    [user, registrations, register, login, logout, getRegistration, getAvailability, joinInitiative, cancelRegistration],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

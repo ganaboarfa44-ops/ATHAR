@@ -12,12 +12,13 @@ import { usePageTitle } from '../hooks/usePageTitle.js'
 import { useLanguage } from '../i18n/useLanguage.js'
 import { useNotice } from '../notice/useNotice.js'
 import Link from '../router/Link.jsx'
+import { cancelConfirmKey, compareEventDates } from '../utils/availability.js'
 import './MyInitiativesPage.css'
 
 /** Initiatives the logged-in volunteer has joined (route is protected in App.jsx). */
 export default function MyInitiativesPage() {
   const { t, pick, formatDate } = useLanguage()
-  const { user, registrations, cancelRegistration } = useAuth()
+  const { user, registrations, cancelRegistration, getAvailability } = useAuth()
   const notify = useNotice()
   const [pendingCancel, setPendingCancel] = useState(null)
   const [summaryRef, focusSummary] = useFocusAfterRender()
@@ -29,7 +30,7 @@ export default function MyInitiativesPage() {
       registrations
         .map((entry) => ({ entry, initiative: getInitiativeById(entry.initiativeId) }))
         .filter((item) => item.initiative)
-        .sort((a, b) => a.initiative.date.localeCompare(b.initiative.date)),
+        .sort((a, b) => compareEventDates(a.initiative.date, b.initiative.date)),
     [registrations],
   )
 
@@ -129,7 +130,11 @@ export default function MyInitiativesPage() {
       <ConfirmDialog
         open={Boolean(pendingCancel)}
         title={t('join.confirmTitle')}
-        message={pendingCancel ? t('join.confirmText', { title: pick(pendingCancel.title) }) : ''}
+        message={
+          pendingCancel
+            ? t(cancelConfirmKey(getAvailability(pendingCancel).status), { title: pick(pendingCancel.title) })
+            : ''
+        }
         confirmLabel={t('join.confirmYes')}
         cancelLabel={t('join.confirmNo')}
         onConfirm={confirmCancel}
