@@ -74,6 +74,23 @@ Installation
    
    http://localhost:5173/
 
+Running the Tests
+
+The browser tests drive a real headless Chrome (or Edge) over the DevTools Protocol, so no extra packages are needed. They require Node.js 22 or newer and Google Chrome installed (or set CHROME_PATH to the browser executable).
+
+   npm test
+
+This builds the app, serves dist/ locally and runs every suite (Home, Explore, Initiative Details, accounts, joining and My Initiatives, in English and Arabic, on desktop and mobile widths). It exits with an error if any check fails.
+
+Useful variations:
+
+   npm run test:e2e                 run the suites against the existing dist/ (no rebuild)
+   npm run test:e2e -- auth         run only suites whose file name contains "auth"
+   npm run test:e2e -- --screenshots   also save screenshots to tests/e2e/screenshots/
+   npm run test:harness             test the test runner itself (startup retries, cleanup on failure/Ctrl+C)
+
+Pressing Ctrl+C during a run stops the test server and the browsers that run started, and deletes their temporary profiles. Other Chrome windows and "npm run dev" are not affected.
+
 Project Structure
 
 athar-platform/

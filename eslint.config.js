@@ -18,4 +18,9 @@ export default defineConfig([
       parserOptions: { ecmaFeatures: { jsx: true } },
     },
   },
+  {
+    // Browser tests run in Node (they drive Chrome over the DevTools Protocol).
+    files: ['tests/**/*.js'],
+    languageOptions: { globals: globals.node },
+  },
 ])

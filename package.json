@@ -7,7 +7,10 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "vite build && node tests/e2e/run.js",
+    "test:e2e": "node tests/e2e/run.js",
+    "test:harness": "node --test tests/harness/harness.test.js"
   },
   "dependencies": {
     "react": "^19.3.1",

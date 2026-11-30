@@ -12,6 +12,9 @@ dist
 dist-ssr
 *.local
 
+# Browser test screenshots (node tests/e2e/run.js --screenshots)
+tests/e2e/screenshots
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

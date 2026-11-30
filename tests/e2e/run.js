@@ -1,0 +1,113 @@
+/**
+ * Runs the ATHAR browser tests against the production build in dist/.
+ *
+ *   npm test                         build, then run every suite
+ *   node tests/e2e/run.js            run every suite against the existing dist/
+ *   node tests/e2e/run.js auth       run only suites whose file name contains "auth"
+ *   node tests/e2e/run.js --screenshots   also save PNGs to tests/e2e/screenshots/
+ *
+ * Each suite gets a fresh headless Chrome with an empty profile, so suites
+ * never share Local Storage. Exit code is 1 if any check fails.
+ *
+ * Ctrl+C (or SIGTERM) stops the preview server and every Chrome this run
+ * launched, deletes their temp profiles, and exits with 130 (143 for SIGTERM).
+ * Nothing else is touched: other Chrome windows or `npm run dev` keep running.
+ */
+import { existsSync, readdirSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import { preview } from 'vite'
+import { activeBrowserCount, createReporter, disposeAllBrowsersSync, installCleanupHandlers, openPage } from './harness.js'
+
+const here = dirname(fileURLToPath(import.meta.url))
+const root = resolve(here, '../..')
+const args = process.argv.slice(2)
+const filters = args.filter((arg) => !arg.startsWith('--'))
+const screenshotDir = args.includes('--screenshots') ? join(here, 'screenshots') : undefined
+const SUITE_TIMEOUT_MS = 5 * 60 * 1000
+
+if (!existsSync(join(root, 'dist', 'index.html'))) {
+  console.error('dist/ not found. Run "npm run build" first (or use "npm test", which builds for you).')
+  process.exit(1)
+}
+
+const suiteFiles = readdirSync(here)
+  .filter((file) => file.endsWith('.test.js'))
+  .filter((file) => filters.length === 0 || filters.some((filter) => file.includes(filter)))
+  .sort()
+
+if (suiteFiles.length === 0) {
+  console.error(`No suites match: ${filters.join(', ')}`)
+  process.exit(1)
+}
+
+// Only this run's own server and browsers are cleaned up on interrupt/exit.
+let server
+installCleanupHandlers({
+  onInterrupt: () => {
+    server?.httpServer?.closeAllConnections?.()
+    server?.httpServer?.close()
+  },
+})
+
+server = await preview({ root, logLevel: 'silent', preview: { port: 4173, strictPort: false, open: false } })
+const baseUrl = (server.resolvedUrls?.local?.[0] ?? 'http://localhost:4173/').replace(/\/$/, '')
+console.log(`Serving dist/ at ${baseUrl}\n`)
+
+let totalPassed = 0
+let totalFailed = 0
+
+try {
+  await runSuites()
+} finally {
+  disposeAllBrowsersSync() // no-op normally: every suite closes its own browser
+  await server.close()
+}
+
+console.log(totalFailed === 0 ? `All ${totalPassed} checks passed.` : `${totalFailed} failed, ${totalPassed} passed.`)
+if (screenshotDir) console.log(`Screenshots saved to ${screenshotDir}`)
+process.exitCode = totalFailed === 0 ? 0 : 1
+
+// Everything is closed by now, so the process should exit on its own. If a
+// stray handle still keeps it alive, exit anyway instead of hanging.
+setTimeout(() => {
+  console.error(`Warning: runner still alive 5s after finishing (${activeBrowserCount()} browsers open); forcing exit.`)
+  process.exit(process.exitCode)
+}, 5000).unref()
+
+async function runSuites() {
+  for (const file of suiteFiles) {
+    const suite = await import(pathToFileURL(join(here, file)).href)
+    const { results, check } = createReporter()
+    console.log(`▶ ${suite.name ?? file}`)
+    const started = Date.now()
+    let page
+    let crash
+    try {
+      page = await openPage({ baseUrl, screenshotDir })
+      let timer
+      await Promise.race([
+        suite.default({ page, check }),
+        new Promise((_, reject) => {
+          timer = setTimeout(() => reject(new Error(`Suite timed out after ${SUITE_TIMEOUT_MS / 1000}s`)), SUITE_TIMEOUT_MS)
+        }),
+      ]).finally(() => clearTimeout(timer))
+    } catch (error) {
+      crash = error
+    } finally {
+      await page?.close()
+    }
+
+    for (const result of results) {
+      const detail = result.detail ? `  — ${result.detail}` : ''
+      console.log(`  ${result.ok ? 'PASS' : 'FAIL'}  ${result.name}${detail}`)
+    }
+    if (crash) console.log(`  FAIL  Suite stopped early: ${crash.message}`)
+
+    const passed = results.filter((result) => result.ok).length
+    const failed = results.length - passed + (crash ? 1 : 0)
+    totalPassed += passed
+    totalFailed += failed
+    console.log(`  ${passed}/${results.length} passed${crash ? ' (suite crashed)' : ''} in ${((Date.now() - started) / 1000).toFixed(1)}s\n`)
+  }
+}
