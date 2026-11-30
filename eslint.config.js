@@ -19,7 +19,7 @@ export default defineConfig([
     },
   },
   {
-    // Browser tests run in Node (they drive Chrome over the DevTools Protocol).
+
     files: ['tests/**/*.js'],
     languageOptions: { globals: globals.node },
   },

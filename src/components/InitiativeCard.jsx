@@ -1,3 +1,7 @@
+import communityIllustration from '../assets/initiative-community.svg'
+import educationIllustration from '../assets/initiative-education.svg'
+import environmentIllustration from '../assets/initiative-environment.svg'
+import healthIllustration from '../assets/initiative-health.svg'
 import { useAuth } from '../auth/useAuth.js'
 import { getGovernorate } from '../data/governorates.js'
 import { initiativePath } from '../data/navigation.js'
@@ -7,20 +11,18 @@ import AvailabilityText from './AvailabilityText.jsx'
 import EventDate from './EventDate.jsx'
 import Icon from './Icon.jsx'
 
-const CATEGORY_ICONS = {
-  environment: 'leaf',
-  community: 'heart',
-  education: 'book',
-  health: 'health',
+const CATEGORY_ILLUSTRATIONS = {
+  environment: environmentIllustration,
+  community: communityIllustration,
+  education: educationIllustration,
+  health: healthIllustration,
 }
 
-/** Category-themed visual used instead of a photo (no external images needed). */
-export function InitiativeVisual({ category, size = 56, className = '' }) {
-  const { t } = useLanguage()
+/** Local, category-themed illustration used without external image requests. */
+export function InitiativeVisual({ category, className = '' }) {
   return (
     <div className={`card__media card__media--${category} ${className}`} aria-hidden="true">
-      <Icon name={CATEGORY_ICONS[category] ?? 'sparkles'} size={size} />
-      <span className="card__sample">{t('initiatives.sampleBadge')}</span>
+      <img className="card__illustration" src={CATEGORY_ILLUSTRATIONS[category] ?? communityIllustration} alt="" />
     </div>
   )
 }
