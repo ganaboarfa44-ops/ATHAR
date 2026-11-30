@@ -822,55 +822,24 @@
 
 .card__media {
   position: relative;
-  display: grid;
-  place-items: center;
   aspect-ratio: 16 / 10;
-  color: rgb(255 255 255 / 0.92);
   overflow: hidden;
 }
-.card__media::before {
-  content: '';
+.card__illustration {
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(rgb(255 255 255 / 0.16) 1.5px, transparent 1.5px);
-  background-size: 18px 18px;
-}
-.card__media::after {
-  content: '';
-  position: absolute;
-  width: 70%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: rgb(255 255 255 / 0.1);
-  inset-inline-end: -20%;
-  bottom: -40%;
-}
-.card__media .icon {
-  position: relative;
-  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
   transition: transform 0.5s var(--ease);
 }
-.card:hover .card__media .icon {
-  transform: scale(1.1) rotate(-4deg);
+.card:hover .card__illustration {
+  transform: scale(1.04);
 }
 .card__media--environment { background: linear-gradient(135deg, var(--teal), var(--green)); }
 .card__media--community { background: linear-gradient(135deg, #f0b073, #cf7a35); }
 .card__media--education { background: linear-gradient(135deg, #3a9e90, #1d5f56); }
 .card__media--health { background: linear-gradient(135deg, #d9776c, #a64a40); }
-
-.card__sample {
-  position: absolute;
-  top: 0.85rem;
-  inset-inline-start: 0.85rem;
-  z-index: 1;
-  padding: 0.2rem 0.6rem;
-  border-radius: 999px;
-  background: rgb(18 61 50 / 0.55);
-  color: var(--cream);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-}
 
 .card__body {
   display: flex;

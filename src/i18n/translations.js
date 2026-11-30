@@ -78,7 +78,6 @@ export const translations = {
       governorateLabel: 'Governorate',
       dateLabel: 'Date',
       categoryLabel: 'Category',
-      sampleBadge: 'Sample',
       availabilityLabel: 'Availability',
       spotsLeft: { one: '{count} spot left', other: '{count} spots left' },
       spotsOpen: 'Open to volunteers',
@@ -149,8 +148,6 @@ export const translations = {
       title: 'Explore Volunteer Opportunities',
       description:
         'Discover community initiatives across Egypt, find a cause that matters to you, and see where your time can make the biggest impact.',
-      demoNote:
-        'All initiatives shown are sample data for demonstration. They are not active volunteering opportunities yet.',
       filtersLabel: 'Search and filter initiatives',
       searchLabel: 'Search initiatives',
       searchPlaceholder: 'Search by title, description, category or governorate…',
@@ -388,7 +385,6 @@ export const translations = {
       governorateLabel: 'المحافظة',
       dateLabel: 'التاريخ',
       categoryLabel: 'التصنيف',
-      sampleBadge: 'مثال',
       availabilityLabel: 'الأماكن المتاحة',
       spotsLeft: {
         one: 'مكان واحد متبقٍ',
@@ -464,8 +460,6 @@ export const translations = {
       title: 'استكشف فرص التطوع',
       description:
         'اكتشف المبادرات المجتمعية في أنحاء مصر، واعثر على القضية التي تهمك، واعرف أين يصنع وقتك الأثر الأكبر.',
-      demoNote:
-        'جميع المبادرات المعروضة بيانات تجريبية لأغراض العرض، وليست فرص تطوع متاحة حاليًا.',
       filtersLabel: 'البحث في المبادرات وتصفيتها',
       searchLabel: 'ابحث في المبادرات',
       searchPlaceholder: 'ابحث بالعنوان أو الوصف أو التصنيف أو المحافظة…',

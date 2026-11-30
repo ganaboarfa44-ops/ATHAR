@@ -353,7 +353,8 @@ describe('Ramadan date (nextRamadanDateKey, Umm al-Qura calendar)', () => {
 
   test('fallback: a browser without the Islamic calendar gives null (never a Gregorian "month 9")', () => {
     class GregorianOnly extends Intl.DateTimeFormat {
-      constructor(locale, { calendar, ...options } = {}) { // eslint-disable-line no-unused-vars
+      constructor(locale, { calendar, ...options } = {}) {
+        void calendar
         super(locale, options)
       }
     }

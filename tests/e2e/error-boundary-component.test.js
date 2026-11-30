@@ -1,12 +1,3 @@
-/**
- * ErrorBoundary components in isolation: a component that throws while
- * rendering, the friendly fallback (English and Arabic), retry, resetKeys,
- * the app-level fallback, and normal rendering when nothing throws.
- *
- * Runs on the Vite dev server against tests/e2e/fixtures/error-boundary/, which
- * renders the real src/components/ErrorBoundary.jsx, ErrorFallback.jsx and
- * AppErrorBoundary.jsx (see that fixture for how it is controlled).
- */
 export const name = 'P0: Error Boundary (component)'
 export const server = 'dev'
 

@@ -20,6 +20,7 @@
   --muted: #4c5f58;
   --line: #e3e1d8;
   --white: #ffffff;
+  --page-bg: #eff5f0;
 
   /* Typography */
   --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
@@ -42,7 +43,7 @@
   color-scheme: light;
   font-family: var(--font-body);
   color: var(--ink);
-  background: var(--cream);
+  background: var(--page-bg);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -72,7 +73,7 @@ body {
   min-width: 320px;
   line-height: 1.6;
   font-size: 1rem;
-  background: var(--cream);
+  background: var(--page-bg);
 }
 
 body.no-scroll {
