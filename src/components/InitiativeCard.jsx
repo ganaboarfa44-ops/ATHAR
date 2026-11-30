@@ -28,12 +28,17 @@ export function InitiativeVisual({ category, size = 56, className = '' }) {
 /**
  * Initiative summary card. `footer` replaces the default "View Details" link
  * (used by My Initiatives to add a cancel action).
+ *
+ * A "Joined" badge appears beside the category when the logged-in volunteer
+ * has joined this initiative (`showJoinedBadge={false}` hides it, e.g. where
+ * the card already says so).
  */
-export default function InitiativeCard({ initiative, headingLevel = 3, footer, className = '' }) {
+export default function InitiativeCard({ initiative, headingLevel = 3, footer, className = '', showJoinedBadge = true }) {
   const { t, pick } = useLanguage()
-  const { getAvailability } = useAuth()
+  const { getAvailability, getRegistration } = useAuth()
   const { id, category, title, summary, governorate, date } = initiative
   const availability = getAvailability(initiative)
+  const joined = showJoinedBadge && Boolean(getRegistration(id))
   const titleId = `initiative-${id}-title`
   const Heading = `h${headingLevel}`
 
@@ -42,7 +47,15 @@ export default function InitiativeCard({ initiative, headingLevel = 3, footer, c
       <InitiativeVisual category={category} />
 
       <div className="card__body">
-        <span className={`tag tag--${category}`}>{t(`categories.${category}`)}</span>
+        <div className="card__tags">
+          <span className={`tag tag--${category}`}>{t(`categories.${category}`)}</span>
+          {joined && (
+            <span className="card__badge card__badge--joined">
+              <Icon name="check" size={14} />
+              {t('join.joinedBadge')}
+            </span>
+          )}
+        </div>
         <Heading id={titleId} className="card__title">
           {pick(title)}
         </Heading>

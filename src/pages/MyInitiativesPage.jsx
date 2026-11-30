@@ -81,6 +81,7 @@ export default function MyInitiativesPage() {
                   <InitiativeCard
                     initiative={initiative}
                     className="card--joined"
+                    showJoinedBadge={false}
                     footer={
                       <div className="card__footer">
                         <p className="card__joined">

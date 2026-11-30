@@ -1889,3 +1889,22 @@
   font-style: italic;
   color: var(--muted);
 }
+
+/* ---------- Joined badge on initiative cards (beside the category tag) ---------- */
+.card__tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+.card__badge--joined {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  background: var(--green);
+  color: var(--white);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
