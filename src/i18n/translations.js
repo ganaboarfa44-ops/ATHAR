@@ -59,7 +59,6 @@ export const translations = {
     },
     stats: {
       title: 'ATHAR at a glance',
-      note: 'These figures are illustrative examples, not real platform statistics.',
       initiatives: 'Initiatives',
       volunteers: 'Volunteers',
       hours: 'Volunteer Hours',
@@ -108,7 +107,6 @@ export const translations = {
         'Start by exploring initiatives in your governorate, then create a free volunteer account to join the ones you care about and keep them all in one place.',
       primary: 'Explore Initiatives',
       secondary: 'Create an account',
-      note: 'Demo accounts are saved only in this browser.',
     },
      footer: {
       description:
@@ -295,7 +293,6 @@ export const translations = {
       eyebrow: 'My account',
       title: 'My Initiatives',
       description: 'Hi {name}! Here are the initiatives you have joined.',
-      demoNote: 'Your registrations are saved in this browser only, for demonstration.',
       count: {
         one: 'You have joined {count} initiative',
         other: 'You have joined {count} initiatives',
@@ -364,7 +361,6 @@ export const translations = {
     },
     stats: {
       title: 'ATHAR في أرقام',
-      note: 'الأعداد المعروضة للتوضيح فقط، وليست إحصاءات حقيقية للمنصة.',
       initiatives: 'مبادرة',
       volunteers: 'متطوع',
       hours: 'ساعة تطوع',
@@ -418,7 +414,6 @@ export const translations = {
         'ابدأ باستكشاف المبادرات في محافظتك، ثم أنشئ حساب متطوع مجانيًا لتنضم إلى المبادرات التي تهمك وتتابعها جميعًا في مكان واحد.',
       primary: 'استكشف المبادرات',
       secondary: 'أنشئ حسابًا',
-      note: 'الحسابات التجريبية تُحفظ في هذا المتصفح فقط.',
     },
     footer: {
       description:
@@ -640,7 +635,6 @@ export const translations = {
       eyebrow: 'حسابي',
       title: 'مبادراتي',
       description: 'أهلًا {name}! هذه هي المبادرات التي انضممت إليها.',
-      demoNote: 'تُحفظ تسجيلاتك في هذا المتصفح فقط لأغراض العرض التجريبي.',
       count: {
         zero: 'لم تنضم إلى أي مبادرة بعد',
         one: 'انضممت إلى مبادرة واحدة',

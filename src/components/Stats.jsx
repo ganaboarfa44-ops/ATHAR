@@ -29,8 +29,6 @@ export default function Stats() {
               </div>
             ))}
           </dl>
-
-          <p className="stats__note">{t('stats.note')}</p>
         </div>
       </div>
     </section>

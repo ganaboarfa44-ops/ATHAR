@@ -53,12 +53,7 @@ export default function MyInitiativesPage() {
         eyebrow={t('myInitiatives.eyebrow')}
         title={t('myInitiatives.title')}
         description={t('myInitiatives.description', { name: user.name })}
-      >
-        <p className="page-header__note">
-          <Icon name="info" size={16} />
-          {t('myInitiatives.demoNote')}
-        </p>
-      </PageHeader>
+      />
 
       <section className="my-initiatives" aria-labelledby="my-initiatives-summary">
         <div className="container">
