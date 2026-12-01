@@ -15,10 +15,6 @@ export default function Hero() {
     <section id="home" className="hero" aria-labelledby="hero-title">
       <div className="container hero__grid">
         <div className="hero__content">
-          <p className="eyebrow eyebrow--pill">
-            <Icon name="heart" size={16} />
-            {t('hero.eyebrow')}
-          </p>
           <h1 id="hero-title" className="hero__title">
             <span>{t('hero.titleLead')}</span>{' '}
             <span className="hero__title-accent">{t('hero.titleAccent')}</span>

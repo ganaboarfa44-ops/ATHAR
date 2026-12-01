@@ -13,10 +13,6 @@ export default function Stats() {
             <h2 id="stats-title" className="stats__title">
               {t('stats.title')}
             </h2>
-            <span className="badge badge--demo">
-              <Icon name="info" size={14} />
-              {t('stats.demoBadge')}
-            </span>
           </div>
 
           <dl className="stats__grid">
@@ -34,7 +30,7 @@ export default function Stats() {
             ))}
           </dl>
 
-          <p className="stats__note">{t('stats.demoNote')}</p>
+          <p className="stats__note">{t('stats.note')}</p>
         </div>
       </div>
     </section>

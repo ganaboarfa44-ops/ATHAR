@@ -77,12 +77,6 @@
   font-size: 0.8125rem;
   font-weight: 600;
 }
-.badge--demo {
-  background: var(--orange-50);
-  color: var(--orange-700);
-  border: 1px dashed rgb(233 154 82 / 0.7);
-}
-
 .tag {
   display: inline-block;
   padding: 0.25rem 0.7rem;
@@ -703,12 +697,6 @@
   font-size: clamp(1.35rem, 2.4vw, 1.75rem);
   color: var(--cream);
 }
-.stats .badge--demo {
-  background: rgb(233 154 82 / 0.16);
-  color: #f6c897;
-  border-color: rgb(233 154 82 / 0.6);
-}
-
 .stats__grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -795,6 +783,51 @@
 .section-heading__description {
   font-size: 1.075rem;
   color: var(--muted);
+}
+
+.featured-category-filter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+  margin-block: -0.75rem clamp(1.75rem, 4vw, 2.5rem);
+}
+.featured-category-filter__label {
+  color: var(--muted);
+  font-weight: 700;
+}
+.featured-category-filter__options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.65rem;
+}
+.featured-category-filter__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--forest);
+  font-weight: 700;
+  transition:
+    transform 0.25s var(--ease),
+    color 0.25s var(--ease),
+    background-color 0.25s var(--ease),
+    border-color 0.25s var(--ease);
+}
+.featured-category-filter__button:hover {
+  transform: translateY(-2px);
+  border-color: var(--green);
+}
+.featured-category-filter__button[aria-pressed='true'] {
+  border-color: var(--forest);
+  background: var(--forest);
+  color: var(--cream);
 }
 
 /* ---------- Initiative cards ---------- */

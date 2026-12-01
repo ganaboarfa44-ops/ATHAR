@@ -44,7 +44,6 @@ export const translations = {
       homeLink: 'ATHAR home',
     },
     hero: {
-      eyebrow: 'Volunteer & Community Initiatives Platform',
       titleLead: 'Make a Difference.',
       titleAccent: 'Leave an ATHAR.',
       description:
@@ -60,9 +59,7 @@ export const translations = {
     },
     stats: {
       title: 'ATHAR at a glance',
-      demoBadge: 'Demo values',
-      demoNote:
-        'These figures are sample values for demonstration only. They are not real platform statistics.',
+      note: 'These figures are illustrative examples, not real platform statistics.',
       initiatives: 'Initiatives',
       volunteers: 'Volunteers',
       hours: 'Volunteer Hours',
@@ -73,6 +70,7 @@ export const translations = {
       title: 'Find a cause close to you',
       description:
         'A glimpse of the kind of community initiatives ATHAR will bring together. Examples shown are for demonstration.',
+      filterLabel: 'Choose a cause to explore',
       viewDetails: 'View Details',
       viewAll: 'View all initiatives',
       governorateLabel: 'Governorate',
@@ -325,7 +323,7 @@ export const translations = {
   },
   ar: {
     meta: {
-      title: 'ATHAR – منصة التطوع والمبادرات المجتمعية',
+      title: 'ATHAR – التطوع والمبادرات المجتمعية',
     },
     common: {
       skipToContent: 'انتقل إلى المحتوى الرئيسي',
@@ -351,7 +349,6 @@ export const translations = {
       homeLink: 'الصفحة الرئيسية لـ ATHAR',
     },
     hero: {
-      eyebrow: 'منصة التطوع والمبادرات المجتمعية',
       titleLead: 'اصنع فرقًا..',
       titleAccent: 'واترك أثرًا.',
       description:
@@ -367,9 +364,7 @@ export const translations = {
     },
     stats: {
       title: 'ATHAR في أرقام',
-      demoBadge: 'أرقام تجريبية',
-      demoNote:
-        'هذه الأرقام قيم تجريبية لأغراض العرض فقط، وليست إحصائيات حقيقية للمنصة.',
+      note: 'الأعداد المعروضة للتوضيح فقط، وليست إحصاءات حقيقية للمنصة.',
       initiatives: 'مبادرة',
       volunteers: 'متطوع',
       hours: 'ساعة تطوع',
@@ -380,6 +375,7 @@ export const translations = {
       title: 'اعثر على قضية قريبة منك',
       description:
         'لمحة عن نوع المبادرات المجتمعية التي ستجمعها ATHAR. الأمثلة المعروضة لأغراض العرض فقط.',
+      filterLabel: 'اختر المجال الذي تهتم به',
       viewDetails: 'عرض التفاصيل',
       viewAll: 'عرض كل المبادرات',
       governorateLabel: 'المحافظة',
