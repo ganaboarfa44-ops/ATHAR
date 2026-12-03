@@ -4,8 +4,33 @@
  * direction-aware icons (arrows) so they mirror in RTL.
  */
 const PATHS = {
+  chat: (
+    <>
+      <path d="M20.5 11.5a8.5 8.5 0 0 1-9 8.5 9.8 9.8 0 0 1-4-.9L3 20l1.1-4.2A8.5 8.5 0 1 1 20.5 11.5z" />
+      <path d="M8 11.5h.01M12 11.5h.01M16 11.5h.01" />
+    </>
+  ),
+  send: (
+    <>
+      <path d="M21 3L10.5 13.5" />
+      <path d="M21 3l-7 18-3.5-7.5L3 10l18-7z" />
+    </>
+  ),
+  edit: (
+    <>
+      <path d="M12 20h9" />
+      <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4L16.5 3.5z" />
+    </>
+  ),
   menu: <path d="M4 7h16M4 12h16M4 17h16" />,
   close: <path d="M6 6l12 12M18 6L6 18" />,
+  moon: <path d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.6 8.6 0 1 0 20.2 15.1z" />,
+  sun: (
+    <>
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" />
+    </>
+  ),
   arrow: <path d="M5 12h14M13 6l6 6-6 6" />,
   arrowUp: <path d="M12 19V5M6 11l6-6 6 6" />,
   back: <path d="M19 12H5M11 6l-6 6 6 6" />,

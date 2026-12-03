@@ -23,4 +23,8 @@ export default defineConfig([
     files: ['tests/**/*.js'],
     languageOptions: { globals: globals.node },
   },
+  {
+    files: ['api/**/*.js', 'vite.config.js'],
+    languageOptions: { globals: globals.node },
+  },
 ])

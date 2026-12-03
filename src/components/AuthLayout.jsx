@@ -1,5 +1,6 @@
 import { useAuth } from '../auth/useAuth.js'
 import { useLanguage } from '../i18n/useLanguage.js'
+import { useNotice } from '../notice/useNotice.js'
 import Link from '../router/Link.jsx'
 import { redirectReasonKey } from '../utils/redirect.js'
 import Icon from './Icon.jsx'
@@ -22,13 +23,24 @@ export function RedirectReason({ search }) {
 export function AlreadyLoggedIn({ target }) {
   const { t } = useLanguage()
   const { logout } = useAuth()
+  const notify = useNotice()
+
+  const handleLogout = async () => {
+    try {
+      await logout()
+      notify('notices.logout', { tone: 'success' })
+    } catch {
+      notify('notices.logoutFailed', { tone: 'error' })
+    }
+  }
+
   return (
     <div className="auth__already">
       <Link to={target} className="btn btn--primary">
         {t('auth.continue')}
         <Icon name="arrow" size={18} flip />
       </Link>
-      <button type="button" className="btn btn--outline" onClick={logout}>
+      <button type="button" className="btn btn--outline" onClick={handleLogout}>
         <Icon name="logout" size={18} flip />
         {t('nav.logout')}
       </button>
@@ -45,7 +57,6 @@ const BENEFITS = [
 /** Two-column shell shared by the Login and Register pages. */
 export default function AuthLayout({ titleId, eyebrow, title, description, notice, children }) {
   const { t } = useLanguage()
-  const { persistent } = useAuth()
 
   return (
     <div className="auth">
@@ -76,14 +87,6 @@ export default function AuthLayout({ titleId, eyebrow, title, description, notic
             </header>
 
             {notice}
-
-            <div className="auth__demo" role="note">
-              <Icon name="info" size={18} />
-              <p>
-                <strong>{t('auth.demoTitle')}</strong> {t('auth.demoText')}
-                {!persistent && <> {t('auth.storageUnavailable')}</>}
-              </p>
-            </div>
 
             {children}
           </section>

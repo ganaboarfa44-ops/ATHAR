@@ -6,11 +6,14 @@ import ErrorBoundary from './components/ErrorBoundary.jsx'
 import ErrorFallback from './components/ErrorFallback.jsx'
 import Footer from './components/Footer.jsx'
 import Navbar from './components/Navbar.jsx'
+import AdminPage from './pages/AdminPage.jsx'
 import { LOGIN_PATH, withRedirect } from './data/navigation.js'
 import { LanguageProvider } from './i18n/LanguageProvider.jsx'
 import { useLanguage } from './i18n/useLanguage.js'
 import { NoticeProvider } from './notice/NoticeProvider.jsx'
 import { useNotice } from './notice/useNotice.js'
+import ChatBot from './components/ChatBot.jsx'
+import { ThemeProvider } from './theme/ThemeProvider.jsx'
 import ExplorePage from './pages/ExplorePage.jsx'
 import HomePage from './pages/HomePage.jsx'
 import InitiativeDetailsPage from './pages/InitiativeDetailsPage.jsx'
@@ -31,6 +34,7 @@ const ROUTES = [
   { path: '/login', Page: LoginPage },
   { path: '/register', Page: RegisterPage },
   { path: '/my-initiatives', Page: MyInitiativesPage, requiresAuth: true },
+  { path: '/admin', Page: AdminPage },
 ]
 
 function resolveRoute(pathname) {
@@ -59,10 +63,12 @@ function RedirectToLogin() {
 function Layout() {
   const { t } = useLanguage()
   const { location } = useRouter()
-  const { isAuthenticated } = useAuth()
+  const { isAuthenticated, authStatus, authError, refreshAuth } = useAuth()
 
   const { Page, params, requiresAuth } = resolveRoute(location.pathname)
-  const blocked = requiresAuth && !isAuthenticated
+  const blocked = requiresAuth && authStatus === 'ready' && !isAuthenticated
+  const waitingForAuth = requiresAuth && authStatus === 'loading'
+  const authUnavailable = requiresAuth && authStatus === 'error'
 
   return (
     <>
@@ -78,10 +84,19 @@ function Layout() {
           resetKeys={[location.pathname]}
           fallback={({ error, reset }) => <ErrorFallback error={error} onRetry={reset} />}
         >
-          {blocked ? <RedirectToLogin /> : <Page key={location.pathname} params={params} />}
+          {authUnavailable ? (
+            <ErrorFallback error={authError} onRetry={refreshAuth} />
+          ) : waitingForAuth ? (
+            <p className="container section" role="status">{t('common.loading')}</p>
+          ) : blocked ? (
+            <RedirectToLogin />
+          ) : (
+            <Page key={location.pathname} params={params} />
+          )}
         </ErrorBoundary>
       </main>
       <Footer />
+      {location.pathname !== '/admin' ? <ChatBot /> : null}
     </>
   )
 }
@@ -90,13 +105,15 @@ export default function App() {
   return (
     <AppErrorBoundary>
       <LanguageProvider>
-        <RouterProvider>
-          <AuthProvider>
-            <NoticeProvider>
-              <Layout />
-            </NoticeProvider>
-          </AuthProvider>
-        </RouterProvider>
+        <ThemeProvider>
+          <RouterProvider>
+            <AuthProvider>
+              <NoticeProvider>
+                <Layout />
+              </NoticeProvider>
+            </AuthProvider>
+          </RouterProvider>
+        </ThemeProvider>
       </LanguageProvider>
     </AppErrorBoundary>
   )
