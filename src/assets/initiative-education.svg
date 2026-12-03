@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none">
+  <defs>
+    <linearGradient id="classroom" x1="320" y1="0" x2="320" y2="360" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#DDF2EC"/>
+      <stop offset="1" stop-color="#9BCFC1"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#classroom)" d="M0 0h640v360H0z"/>
+  <circle cx="500" cy="72" r="37" fill="#F2B464"/>
+  <path fill="#F7F4E9" d="M54 87h148v169H54z"/>
+  <path fill="#3D8B75" d="M45 79h166v16H45z"/>
+  <path fill="#D98C54" d="M77 119h39v12H77zm0 22h90v8H77z"/>
+  <path fill="#579B85" d="M77 162h54v12H77zm0 22h90v8H77z"/>
+  <path fill="#E4AA6B" d="M94 214h73v34H94z"/>
+  <path fill="#F9F4E6" d="M400 227h116v78H400z"/>
+  <path fill="#D89B62" d="M388 218h141v14H388z"/>
+  <path fill="#5A967F" d="M412 240h91v8h-91zm0 16h74v8h-74z"/>
+  <path fill="#E5AD70" d="M240 209a24 24 0 1 1-48 0 24 24 0 0 1 48 0z"/>
+  <path fill="#315C50" d="M182 276c0-36 21-57 46-57s46 21 46 57v41h-92z"/>
+  <path stroke="#E5AD70" stroke-linecap="round" stroke-width="11" d="m195 250 42 19"/>
+  <path fill="#2C5145" d="M194 311h18v43h-18zm49 0h18v43h-18z"/>
+  <path fill="#C98D64" d="M377 207a22 22 0 1 1-44 0 22 22 0 0 1 44 0z"/>
+  <path fill="#D77B55" d="M324 271c0-34 19-54 42-54s42 20 42 54v39h-84z"/>
+  <path stroke="#C98D64" stroke-linecap="round" stroke-width="10" d="m334 243-32 31m61-31 21 25"/>
+  <path fill="#2C5145" d="M336 307h17v44h-17zm44 0h17v44h-17z"/>
+  <path fill="#F9F4E6" d="M258 263c20-12 42-12 62 0v48c-20-12-42-12-62 0v-48z"/>
+  <path fill="#FFFDF6" d="M320 263c20-12 42-12 62 0v48c-20-12-42-12-62 0v-48z"/>
+  <path stroke="#84B5A4" stroke-width="3" d="M320 263v48m-49-33c11-5 20-5 30 0m28 0c11-5 20-5 30 0"/>
+  <path fill="#F1BD74" d="M276 237h35v8h-35zm39-8h35v8h-35z"/>
+</svg>

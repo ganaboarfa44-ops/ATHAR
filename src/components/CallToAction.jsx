@@ -32,10 +32,6 @@ export default function CallToAction() {
                 </Link>
               )}
             </div>
-            <p className="cta__note">
-              <Icon name="info" size={16} />
-              {t('cta.note')}
-            </p>
           </div>
           <div className="cta__art" aria-hidden="true">
             <Icon name="heart" size={120} />

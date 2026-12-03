@@ -67,18 +67,13 @@ export default function InitiativeDetailsPage({ params }) {
 
         <div className="details__layout">
           <div className="details__main">
-            <InitiativeVisual category={category} size={84} className="details__visual" />
+            <InitiativeVisual category={category} className="details__visual" />
 
             <span className={`tag tag--${category}`}>{categoryLabel}</span>
             <h1 id="details-title" className="details__title">
               {pick(title)}
             </h1>
             <p className="details__lead">{pick(summary)}</p>
-
-            <p className="details__note">
-              <Icon name="info" size={16} />
-              {t('details.sampleNote')}
-            </p>
 
             <section className="details__section" aria-labelledby="details-about">
               <h2 id="details-about">{t('details.about')}</h2>

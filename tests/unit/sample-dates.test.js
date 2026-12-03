@@ -16,7 +16,8 @@ const RealDateTimeFormat = Intl.DateTimeFormat
 /** A browser without the Islamic calendar: any requested calendar is ignored (Gregorian). */
 class GregorianOnlyDateTimeFormat extends RealDateTimeFormat {
   constructor(locale, options = {}) {
-    const { calendar, ...rest } = options // eslint-disable-line no-unused-vars
+    const { calendar, ...rest } = options
+    void calendar
     super(locale, rest)
   }
 }

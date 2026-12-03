@@ -2,12 +2,16 @@
 
 ATHAR is a web platform designed to connect volunteers with community initiatives and make it easier for people to discover opportunities to contribute to their communities.
 
-ATHAR is a frontend graduation project developed as part of the Digital Egypt Pioneers Initiative (DEPI). It is a single-page React application that runs entirely in the browser: accounts and registrations are stored in the browser's Local Storage, and the initiatives shown are sample data for demonstration.
+ATHAR is a frontend graduation project developed as part of the Digital Egypt Pioneers Initiative (DEPI). It is a single-page React application that runs entirely in the browser: accounts and registrations are stored in the browser's Local Storage.
+
+> **Prototype data.** ATHAR is a prototype. The initiatives (titles, descriptions, dates and capacities) and the "ATHAR at a glance" statistics are demo data written for this project: they are not real organisations, real volunteering opportunities or real platform figures. The interface does not label them as samples, so please read them as demo content. See [Data and Storage](#data-and-storage).
 
 ## Features
 
 ### Home
-- Hero section with calls to action, four featured initiatives, "ATHAR at a glance" statistics (labelled as demo values), the "Why ATHAR?" section (the navbar's "About Us" link scrolls to it) and a closing call to action.
+- Hero section with calls to action, "ATHAR at a glance" statistics (demo figures), the "Why ATHAR?" section (the navbar's "About Us" link scrolls to it) and a closing call to action.
+- Featured initiatives with a **category filter**: "All" shows the four featured initiatives; choosing Education, Environment, Health or Community Support shows every initiative in that category, and "View all initiatives" then opens Explore with that category already selected.
+- Each initiative card shows a local illustration for its category (no external images).
 
 ### Explore Initiatives (`/initiatives`)
 - Search by title, description, category or governorate, in English or Arabic (Arabic letter variants and diacritics are normalised, so "اسيوط" also finds "أسيوط").
@@ -114,7 +118,9 @@ ATHAR is a frontend graduation project developed as part of the Digital Egypt Pi
 npm test
 ```
 
-This builds the app, runs the unit tests (availability rules, rolling sample dates) and then the browser suites in headless Chrome or Edge: Home, Explore, Initiative Details, accounts, joining, cancelling, My Initiatives, capacity and date rules, Joined badges and the error boundary, in English and Arabic, on desktop, tablet and mobile widths. It exits with an error if any check fails.
+This builds the app, runs the unit tests (availability rules, rolling sample dates) and then the browser suites in headless Chrome or Edge: Home (including the category filter, illustrations and the mobile layout of the statistics), Explore, Initiative Details, accounts, joining, cancelling, My Initiatives, capacity and date rules, Joined badges and the error boundary, in English and Arabic, on desktop, tablet and mobile widths. It exits with an error if any check fails.
+
+The tests for the browser-test runner itself are separate: `npm run test:harness`.
 
 Useful variations:
 
@@ -144,7 +150,7 @@ ATHAR/
 │   ├── main.jsx             # Entry point
 │   ├── App.jsx              # Providers, routes, layout, error boundaries
 │   ├── App.css, index.css   # Styles and design tokens
-│   ├── assets/              # Images (hero illustration)
+│   ├── assets/              # Images (hero and category illustrations)
 │   ├── auth/                # Session and registration state (AuthProvider, useAuth)
 │   ├── components/          # Navbar, Footer, cards, join panel, dialogs, forms, error boundary…
 │   ├── data/                # Sample initiatives, governorates, navigation paths
@@ -176,7 +182,7 @@ Corrupted or unavailable storage never crashes the app: invalid data is ignored,
 
 ### Sample initiatives and dates
 
-The twelve initiatives in `src/data/initiatives.js` are illustrative samples (they are labelled as samples in the interface). So that the demo never goes out of date, their dates are calculated from the day the app is opened instead of being fixed:
+The twelve initiatives in `src/data/initiatives.js` and the statistics on the Home page are demo data for this prototype (see the note at the top). They are not labelled as samples in the interface. So that the demo never goes out of date, their dates are calculated from the day the app is opened instead of being fixed:
 
 - one initiative ended 10 days ago (to show the **Ended** state),
 - one takes place today (still open all day),
@@ -205,6 +211,7 @@ Any other static host works too, as long as unknown paths fall back to `index.ht
 - **Not real security.** Passwords are hashed (SHA-256 with a salt where Web Crypto is available) only to avoid storing plain text. Anyone with access to the browser can read or change the data. The registration page warns users not to use a real password.
 - **Capacity counts accounts in the same browser only**, because there is no server. If two tabs save at exactly the same moment, one registration can be lost (an initiative is never overbooked).
 - **Dates follow the device.** "Today" is the date on the volunteer's device, in its time zone, so a wrong device clock or time zone changes which initiatives are ended. A page left open past midnight updates its status on the next action or reload.
+- **Demo content.** Initiatives and statistics are prototype data, not real opportunities or figures, and the interface does not mark them as such.
 - **Sample dates move with today** (see above), so an initiative someone joined shows a later date on a later day.
 - **The Ramadan date uses the Umm al-Qura calendar**, which can differ by a day from the start of Ramadan announced in Egypt.
 - **Fonts** are loaded from Google Fonts; without internet access the system fonts are used instead.

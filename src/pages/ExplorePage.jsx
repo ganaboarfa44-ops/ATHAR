@@ -71,12 +71,7 @@ export default function ExplorePage() {
         eyebrow={t('explore.eyebrow')}
         title={t('explore.title')}
         description={t('explore.description')}
-      >
-        <p className="page-header__note">
-          <Icon name="info" size={16} />
-          {t('explore.demoNote')}
-        </p>
-      </PageHeader>
+      />
 
       <section className="explore" aria-label={t('explore.title')}>
         <div className="container">

@@ -80,7 +80,7 @@ export default function AuthLayout({ titleId, eyebrow, title, description, notic
             <div className="auth__demo" role="note">
               <Icon name="info" size={18} />
               <p>
-                <strong>{t('auth.demoTitle')}</strong> {t('auth.demoText')}
+                <strong>{t('auth.passwordNoticeTitle')}</strong> {t('auth.passwordNoticeText')}
                 {!persistent && <> {t('auth.storageUnavailable')}</>}
               </p>
             </div>

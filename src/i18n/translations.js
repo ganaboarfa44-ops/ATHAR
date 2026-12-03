@@ -60,9 +60,6 @@ export const translations = {
     },
     stats: {
       title: 'ATHAR at a glance',
-      demoBadge: 'Demo values',
-      demoNote:
-        'These figures are sample values for demonstration only. They are not real platform statistics.',
       initiatives: 'Initiatives',
       volunteers: 'Volunteers',
       hours: 'Volunteer Hours',
@@ -72,13 +69,13 @@ export const translations = {
       eyebrow: 'Featured Initiatives',
       title: 'Find a cause close to you',
       description:
-        'A glimpse of the kind of community initiatives ATHAR will bring together. Examples shown are for demonstration.',
+        'A glimpse of the community initiatives ATHAR brings together across Egypt.',
+      filterLabel: 'Choose a cause to explore',
       viewDetails: 'View Details',
       viewAll: 'View all initiatives',
       governorateLabel: 'Governorate',
       dateLabel: 'Date',
       categoryLabel: 'Category',
-      sampleBadge: 'Sample',
       availabilityLabel: 'Availability',
       spotsLeft: { one: '{count} spot left', other: '{count} spots left' },
       spotsOpen: 'Open to volunteers',
@@ -111,7 +108,6 @@ export const translations = {
         'Start by exploring initiatives in your governorate, then create a free volunteer account to join the ones you care about and keep them all in one place.',
       primary: 'Explore Initiatives',
       secondary: 'Create an account',
-      note: 'Demo accounts are saved only in this browser.',
     },
      footer: {
       description:
@@ -149,8 +145,6 @@ export const translations = {
       title: 'Explore Volunteer Opportunities',
       description:
         'Discover community initiatives across Egypt, find a cause that matters to you, and see where your time can make the biggest impact.',
-      demoNote:
-        'All initiatives shown are sample data for demonstration. They are not active volunteering opportunities yet.',
       filtersLabel: 'Search and filter initiatives',
       searchLabel: 'Search initiatives',
       searchPlaceholder: 'Search by title, description, category or governorate…',
@@ -171,8 +165,6 @@ export const translations = {
     details: {
       breadcrumbLabel: 'Breadcrumb',
       back: 'Back to initiatives',
-      sampleNote:
-        'This is a sample initiative for demonstration. It is not an active volunteering opportunity.',
       about: 'About this initiative',
       overview: 'At a glance',
       duration: 'Duration',
@@ -192,8 +184,8 @@ export const translations = {
       benefitJoin: 'Join community initiatives across Egypt',
       benefitTrack: 'Keep every initiative you joined in one place',
       benefitLanguage: 'Use ATHAR in English or Arabic',
-      demoTitle: 'Demo only:',
-      demoText:
+      passwordNoticeTitle: 'Important!',
+      passwordNoticeText:
         'accounts are stored in this browser’s Local Storage and passwords are not securely protected. Never use a real password.',
       storageUnavailable:
         'Your browser is blocking Local Storage, so your account will be lost when you refresh or close this page.',
@@ -266,7 +258,7 @@ export const translations = {
     },
     join: {
       guestTitle: 'Want to take part?',
-      guestText: 'Log in or create a free demo account to join this initiative.',
+      guestText: 'Log in or create a free account to join this initiative.',
       loginToJoin: 'Log in to join',
       createAccount: 'Create an account',
       title: 'Join this initiative',
@@ -300,7 +292,6 @@ export const translations = {
       eyebrow: 'My account',
       title: 'My Initiatives',
       description: 'Hi {name}! Here are the initiatives you have joined.',
-      demoNote: 'Your registrations are saved in this browser only, for demonstration.',
       count: {
         one: 'You have joined {count} initiative',
         other: 'You have joined {count} initiatives',
@@ -328,7 +319,7 @@ export const translations = {
   },
   ar: {
     meta: {
-      title: 'ATHAR – منصة التطوع والمبادرات المجتمعية',
+      title: 'ATHAR – التطوع والمبادرات المجتمعية',
     },
     common: {
       skipToContent: 'انتقل إلى المحتوى الرئيسي',
@@ -370,9 +361,6 @@ export const translations = {
     },
     stats: {
       title: 'ATHAR في أرقام',
-      demoBadge: 'أرقام تجريبية',
-      demoNote:
-        'هذه الأرقام قيم تجريبية لأغراض العرض فقط، وليست إحصائيات حقيقية للمنصة.',
       initiatives: 'مبادرة',
       volunteers: 'متطوع',
       hours: 'ساعة تطوع',
@@ -382,13 +370,13 @@ export const translations = {
       eyebrow: 'مبادرات مميزة',
       title: 'اعثر على قضية قريبة منك',
       description:
-        'لمحة عن نوع المبادرات المجتمعية التي ستجمعها ATHAR. الأمثلة المعروضة لأغراض العرض فقط.',
+        'لمحة عن المبادرات المجتمعية التي تجمعها ATHAR في أنحاء مصر.',
+      filterLabel: 'اختر المجال الذي تهتم به',
       viewDetails: 'عرض التفاصيل',
       viewAll: 'عرض كل المبادرات',
       governorateLabel: 'المحافظة',
       dateLabel: 'التاريخ',
       categoryLabel: 'التصنيف',
-      sampleBadge: 'مثال',
       availabilityLabel: 'الأماكن المتاحة',
       spotsLeft: {
         one: 'مكان واحد متبقٍ',
@@ -426,7 +414,6 @@ export const translations = {
         'ابدأ باستكشاف المبادرات في محافظتك، ثم أنشئ حساب متطوع مجانيًا لتنضم إلى المبادرات التي تهمك وتتابعها جميعًا في مكان واحد.',
       primary: 'استكشف المبادرات',
       secondary: 'أنشئ حسابًا',
-      note: 'الحسابات التجريبية تُحفظ في هذا المتصفح فقط.',
     },
     footer: {
       description:
@@ -464,8 +451,6 @@ export const translations = {
       title: 'استكشف فرص التطوع',
       description:
         'اكتشف المبادرات المجتمعية في أنحاء مصر، واعثر على القضية التي تهمك، واعرف أين يصنع وقتك الأثر الأكبر.',
-      demoNote:
-        'جميع المبادرات المعروضة بيانات تجريبية لأغراض العرض، وليست فرص تطوع متاحة حاليًا.',
       filtersLabel: 'البحث في المبادرات وتصفيتها',
       searchLabel: 'ابحث في المبادرات',
       searchPlaceholder: 'ابحث بالعنوان أو الوصف أو التصنيف أو المحافظة…',
@@ -490,7 +475,6 @@ export const translations = {
     details: {
       breadcrumbLabel: 'مسار التنقل',
       back: 'العودة إلى المبادرات',
-      sampleNote: 'هذه مبادرة تجريبية لأغراض العرض، وليست فرصة تطوع متاحة حاليًا.',
       about: 'عن المبادرة',
       overview: 'لمحة سريعة',
       duration: 'المدة',
@@ -522,8 +506,8 @@ export const translations = {
       benefitJoin: 'انضم إلى مبادرات مجتمعية في أنحاء مصر',
       benefitTrack: 'تابع كل المبادرات التي انضممت إليها في مكان واحد',
       benefitLanguage: 'استخدم ATHAR بالعربية أو الإنجليزية',
-      demoTitle: 'للعرض التجريبي فقط:',
-      demoText:
+      passwordNoticeTitle: 'تنبيه مهم!',
+      passwordNoticeText:
         'تُحفظ الحسابات في التخزين المحلي لهذا المتصفح، وكلمات المرور غير محمية بشكل آمن. لا تستخدم كلمة مرور حقيقية أبدًا.',
       storageUnavailable:
         'متصفحك يمنع التخزين المحلي، لذلك سيُفقد حسابك عند تحديث الصفحة أو إغلاقها.',
@@ -619,7 +603,7 @@ export const translations = {
     },
     join: {
       guestTitle: 'ترغب في المشاركة؟',
-      guestText: 'سجّل الدخول أو أنشئ حسابًا تجريبيًا مجانيًا للانضمام إلى هذه المبادرة.',
+      guestText: 'سجّل الدخول أو أنشئ حسابًا مجانيًا للانضمام إلى هذه المبادرة.',
       loginToJoin: 'سجّل الدخول للانضمام',
       createAccount: 'أنشئ حسابًا',
       title: 'انضم إلى هذه المبادرة',
@@ -650,7 +634,6 @@ export const translations = {
       eyebrow: 'حسابي',
       title: 'مبادراتي',
       description: 'أهلًا {name}! هذه هي المبادرات التي انضممت إليها.',
-      demoNote: 'تُحفظ تسجيلاتك في هذا المتصفح فقط لأغراض العرض التجريبي.',
       count: {
         zero: 'لم تنضم إلى أي مبادرة بعد',
         one: 'انضممت إلى مبادرة واحدة',
