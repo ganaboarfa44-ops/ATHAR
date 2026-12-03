@@ -2,7 +2,7 @@
 
 ATHAR is a web platform designed to connect volunteers with community initiatives and make it easier for people to discover opportunities to contribute to their communities.
 
-ATHAR is a frontend graduation project developed as part of the Digital Egypt Pioneers Initiative (DEPI). It is a single-page React application that runs entirely in the browser: accounts and registrations are stored in the browser's Local Storage.
+ATHAR is a graduation project developed as part of the Digital Egypt Pioneers Initiative (DEPI). It is a single-page React application with serverless API routes for the Groq chatbot, account authentication, and the protected admin dashboard. Volunteer accounts and saved chatbot replies are stored in PostgreSQL; initiative registrations remain local-browser demo data.
 
 > **Prototype data.** ATHAR is a prototype. The initiatives (titles, descriptions, dates and capacities) and the "ATHAR at a glance" statistics are demo data written for this project: they are not real organisations, real volunteering opportunities or real platform figures. The interface does not label them as samples, so please read them as demo content. See [Data and Storage](#data-and-storage).
 
@@ -25,10 +25,10 @@ ATHAR is a frontend graduation project developed as part of the Digital Egypt Pi
 - A join panel (see below), related initiatives from the same category, and a "not found" state for unknown initiatives.
 
 ### Accounts
-- **Register** (`/register`): full name (at least 2 characters), email, password (at least 8 characters) and confirmation, with inline validation and duplicate-email detection (case- and space-insensitive).
+- **Register** (`/register`): full name (at least 2 characters), email, password (at least 8 characters) and confirmation, with inline validation and duplicate-email detection (case- and space-insensitive). Accounts are saved in PostgreSQL and passwords are stored as scrypt hashes.
 - **Log in** (`/login`) and **log out**. Logging out ends the session only; accounts and registrations stay saved.
 - After logging in or registering, visitors return to the page they came from (for example the initiative they wanted to join).
-- The session survives a page refresh and stays in sync across open tabs.
+- Server-managed `HttpOnly` sessions survive page refresh and stay in sync across open tabs. Account data is available across browsers and devices using the same deployment.
 
 ### Joining and cancelling
 - Visitors are asked to log in or register before joining; nothing is joined automatically.
@@ -47,6 +47,19 @@ ATHAR is a frontend graduation project developed as part of the Digital Egypt Pi
 - Full English and Arabic interface with right-to-left layout for Arabic, Arabic plural forms and Arabic-Indic digits.
 - The chosen language is remembered (`athar.language` in Local Storage) and applied before the page renders, so there is no layout flash.
 
+### ATHAR assistant
+- A floating bilingual chat assistant answers questions about ATHAR, joining, and the sample initiatives using Groq.
+- Active saved answers are checked first; direct matches are returned without a Groq request. Other questions receive saved answers as additional Groq context.
+- The Groq key is used only by the server-side `/api/chat` endpoint; never add it to frontend code or a `VITE_` variable.
+- For local development, create `.env.local` from `.env.example` and set the server-side variables there. Vite serves the API routes locally.
+
+### Admin dashboard (`/admin`)
+- Password-protected dashboard to create, edit, enable/disable, and delete bilingual saved chatbot replies and keywords.
+- Every admin API request verifies a signed, expiring `HttpOnly`, `SameSite=Strict` session cookie; admin data is never authorized from frontend state.
+- PostgreSQL stores the saved replies. The server initializes the table on first use; no admin or database credentials are included in frontend bundles.
+- Configure `DATABASE_URL`, `ADMIN_USERNAME`, `ADMIN_PASSWORD` (at least 16 characters), `ADMIN_SESSION_SECRET` (at least 32 random bytes), and `GROQ_API_KEY` as server environment variables. The session secret signs separate admin and volunteer session tokens. Copy `.env.example` to `.env.local` for local work; on Vercel set the same values in Project Settings → Environment Variables, then redeploy.
+- Use a Supabase PostgreSQL connection string with TLS. URL-encode reserved characters in the database password (for example `#` as `%23`). Never commit `.env.local`.
+
 ### Quality
 - Responsive layout for mobile, tablet and desktop.
 - Accessibility: skip link, keyboard-friendly navigation and dialogs, visible focus, labelled form fields with announced errors, and status messages for screen readers.
@@ -56,8 +69,9 @@ ATHAR is a frontend graduation project developed as part of the Digital Egypt Pi
 ## Technology Stack
 
 - React 19 and Vite 8 (JavaScript, ES modules)
+- PostgreSQL (Supabase) via the `pg` Node.js client for volunteer accounts and saved chatbot replies
 - CSS (no UI framework) and inline SVG icons
-- Local Storage for accounts, sessions, registrations and the language preference
+- Local Storage for initiative registrations and the language/theme preferences; no account or password data is stored in the browser
 - A small custom client-side router (History API)
 - ESLint
 - Browser tests that drive headless Chrome through the DevTools Protocol, and unit tests with Node's built-in test runner (no extra test packages)
@@ -145,6 +159,7 @@ ATHAR/
 ├── vite.config.js
 ├── eslint.config.js
 ├── package.json
+├── api/                     # Groq chat, account authentication and admin serverless routes
 ├── public/                  # Static files (site icon)
 ├── src/
 │   ├── main.jsx             # Entry point
@@ -157,9 +172,9 @@ ATHAR/
 │   ├── hooks/               # usePageTitle, useFocusAfterRender
 │   ├── i18n/                # English/Arabic translations and language provider
 │   ├── notice/              # Toast notifications
-│   ├── pages/               # Home, Explore, Initiative Details, Login, Register, My Initiatives, Not Found
+│   ├── pages/               # Home, Explore, Initiative Details, Admin, Login, Register, My Initiatives, Not Found
 │   ├── router/              # Client-side router and Link
-│   ├── services/            # Local Storage access, accounts, passwords, registrations
+│   ├── services/            # Account API, Local Storage access and initiative registrations
 │   └── utils/               # Availability/date rules, search, validation, safe redirects
 └── tests/
     ├── unit/                # Node unit tests
@@ -169,16 +184,18 @@ ATHAR/
 
 ## Data and Storage
 
-Everything is stored in the browser's Local Storage under these keys:
+Initiative registrations, selected language/theme, and recent chat display history are stored in the browser's Local Storage under these keys:
 
 | Key | Contents |
 | --- | --- |
-| `athar_users` | Registered accounts (name, normalised email, salted password hash) |
-| `athar_current_user` | The current session |
 | `athar_initiative_registrations` | Who joined which initiative, and when |
 | `athar.language` | The chosen language (`en` or `ar`) |
+| `athar.theme` | The chosen theme (`light` or `dark`) |
+| `athar.chatbot.messages` | Recent assistant conversation shown in this browser |
 
-Corrupted or unavailable storage never crashes the app: invalid data is ignored, and if storage is blocked the app keeps working in memory for the current visit and shows a warning.
+Volunteer accounts are stored in PostgreSQL table `athar_users`; passwords use server-side scrypt hashes and login sessions use signed `HttpOnly` cookies. The table is initialized on the first account request. Saved admin-managed chatbot replies are stored in `athar_chatbot_responses`; database access and session signing use server-only environment variables.
+
+Initiative registrations and preferences remain browser-local demo data. If browser storage is unavailable, the app keeps working in memory for the current visit.
 
 ### Sample initiatives and dates
 
@@ -193,7 +210,7 @@ As a result, the dates shown move forward from one day to the next.
 
 ## Deployment (Vercel)
 
-The app is a static single-page application. `vercel.json` rewrites every path to `index.html` so that addresses such as `/initiatives/nile-cleanup` work when opened directly or refreshed; existing files (scripts, styles, icons) are served as usual.
+The app is a Vite single-page application with Vercel serverless functions under `api/`. `vercel.json` rewrites frontend routes to `index.html`, so addresses such as `/initiatives/nile-cleanup` work when opened directly or refreshed; API routes are served by their functions.
 
 To deploy:
 
@@ -207,9 +224,8 @@ Any other static host works too, as long as unknown paths fall back to `index.ht
 
 ## Known Limitations
 
-- **Accounts are local to one browser.** Accounts, sessions and registrations live in that browser's Local Storage. They are not shared between browsers or devices, and clearing site data removes them.
-- **Not real security.** Passwords are hashed (SHA-256 with a salt where Web Crypto is available) only to avoid storing plain text. Anyone with access to the browser can read or change the data. The registration page warns users not to use a real password.
-- **Capacity counts accounts in the same browser only**, because there is no server. If two tabs save at exactly the same moment, one registration can be lost (an initiative is never overbooked).
+- **Initiative registrations are local demo data.** Volunteer accounts and login sessions are server-managed, but initiative joins are not yet synchronized between browsers or devices.
+- **Capacity counts initiative registrations in the same browser only**, because joins are not yet stored on the server.
 - **Dates follow the device.** "Today" is the date on the volunteer's device, in its time zone, so a wrong device clock or time zone changes which initiatives are ended. A page left open past midnight updates its status on the next action or reload.
 - **Demo content.** Initiatives and statistics are prototype data, not real opportunities or figures, and the interface does not mark them as such.
 - **Sample dates move with today** (see above), so an initiative someone joined shows a later date on a later day.

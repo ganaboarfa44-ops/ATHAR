@@ -26,7 +26,7 @@
   font-weight: 700;
 }
 .breadcrumb a {
-  color: var(--green);
+  color: var(--green-text);
   font-weight: 600;
 }
 .breadcrumb a:hover {
@@ -90,7 +90,7 @@
   gap: 1rem;
   padding: 1.5rem;
   border-radius: var(--radius-lg);
-  background: var(--white);
+  background: var(--surface);
   border: 1px solid var(--line);
   box-shadow: var(--shadow-sm);
 }
@@ -125,7 +125,7 @@
 }
 .details__facts dd {
   font-weight: 700;
-  color: var(--forest);
+  color: var(--heading);
   text-align: end;
 }
 
@@ -155,10 +155,10 @@
   gap: 0.5rem;
   margin-top: clamp(2rem, 5vw, 3rem);
   font-weight: 700;
-  color: var(--green);
+  color: var(--green-text);
 }
 .details__back:hover {
-  color: var(--forest);
+  color: var(--heading);
 }
 
 @media (max-width: 899.98px) {

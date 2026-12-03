@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useLanguage } from '../i18n/useLanguage.js'
 import Icon from './Icon.jsx'
 import LanguageSwitcher from './LanguageSwitcher.jsx'
+import ThemeToggle from './ThemeToggle.jsx'
 import Logo from './Logo.jsx'
 import { useAuth } from '../auth/useAuth.js'
 import {
@@ -27,6 +28,7 @@ export default function Navbar() {
   const notify = useNotice()
   const [menuOpen, setMenuOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  const [loggingOut, setLoggingOut] = useState(false)
   const toggleRef = useRef(null)
 
   // Elevate the header once the page has scrolled.
@@ -60,12 +62,19 @@ export default function Navbar() {
 
   const closeMenu = () => setMenuOpen(false)
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     closeMenu()
-    // Leave members-only pages first so the visitor isn't sent to Login.
-    if (PROTECTED_PATHS.includes(location.pathname)) navigate('/')
-    logout()
-    notify('notices.logout', { tone: 'success' })
+    setLoggingOut(true)
+    try {
+      await logout()
+      // Leave members-only pages first so the visitor isn't sent to Login.
+      if (PROTECTED_PATHS.includes(location.pathname)) navigate('/')
+      notify('notices.logout', { tone: 'success' })
+    } catch {
+      notify('notices.logoutFailed', { tone: 'error' })
+    } finally {
+      setLoggingOut(false)
+    }
   }
 
   const links = user ? [...NAV_LINKS, MEMBER_LINK] : NAV_LINKS
@@ -97,6 +106,7 @@ export default function Navbar() {
           </ul>
 
           <div className="nav__actions">
+            <ThemeToggle className="theme-toggle--desktop" />
             <LanguageSwitcher />
             {user ? (
               <>
@@ -109,7 +119,7 @@ export default function Navbar() {
                     <span className="nav__user-name">{user.name}</span>
                   </span>
                 </p>
-                <button type="button" className="btn btn--ghost" onClick={handleLogout}>
+                <button type="button" className="btn btn--ghost" onClick={handleLogout} disabled={loggingOut}>
                   <Icon name="logout" size={18} flip />
                   {t('nav.logout')}
                 </button>
@@ -139,6 +149,7 @@ export default function Navbar() {
 
         <div className="nav__mobile-tools">
           <LanguageSwitcher className="lang-switch--compact" />
+          <ThemeToggle className="theme-toggle--mobile" />
           <button
             ref={toggleRef}
             type="button"

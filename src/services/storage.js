@@ -8,9 +8,8 @@
  */
 
 export const STORAGE_KEYS = {
-  users: 'athar_users',
-  session: 'athar_current_user',
   registrations: 'athar_initiative_registrations',
+  authVersion: 'athar_auth_update',
 }
 
 const memory = new Map()

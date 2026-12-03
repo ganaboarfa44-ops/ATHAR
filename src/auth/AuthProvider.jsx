@@ -4,7 +4,6 @@ import {
   endSession,
   getCurrentUser,
   registerUser,
-  startSession,
 } from '../services/authService.js'
 import {
   addRegistration,
@@ -12,72 +11,96 @@ import {
   getUserRegistrations,
   removeRegistration,
 } from '../services/registrationService.js'
-import { STORAGE_KEYS, isPersistentStorage } from '../services/storage.js'
+import { STORAGE_KEYS, writeJSON } from '../services/storage.js'
 import { getAvailability as computeAvailability } from '../utils/availability.js'
 import { AuthContext } from './AuthContext.js'
 
 const WATCHED_KEYS = new Set(Object.values(STORAGE_KEYS))
 
 /**
- * Read the session, its registrations and the volunteer count of every
- * initiative (all accounts) from storage in one go.
+ * Combine the server-authenticated user with this browser's initiative registrations.
  */
-function readSnapshot() {
-  const user = getCurrentUser()
+function readSnapshot(user, authStatus = 'ready', authError = null) {
   return {
     user,
     registrations: user ? getUserRegistrations(user.id) : [],
     registrationCounts: getRegistrationCounts(),
+    authStatus,
+    authError,
   }
 }
 
 /**
- * Demo authentication state (Local Storage only — not secure, see services/password.js).
- * The session is read synchronously on first render, so a refresh keeps the user logged in.
+ * User accounts and sessions are managed by the server; initiative joins remain browser-local.
  */
 export function AuthProvider({ children }) {
-  const [snapshot, setSnapshot] = useState(readSnapshot)
-  const refresh = useCallback(() => setSnapshot(readSnapshot()), [])
-  const { user, registrations, registrationCounts } = snapshot
+  const [snapshot, setSnapshot] = useState(() => readSnapshot(null, 'loading'))
+  const { user, registrations, registrationCounts, authStatus, authError } = snapshot
 
-  // Keep several open tabs in sync (login/logout/join in another tab).
+  const refresh = useCallback(async () => {
+    try {
+      const currentUser = await getCurrentUser()
+      setSnapshot(readSnapshot(currentUser))
+    } catch (error) {
+      console.error('Could not restore the account session', error.code ?? error.message)
+      setSnapshot(readSnapshot(null, 'error', error))
+    }
+  }, [])
+
+  // Keep several open tabs in sync without storing account or session data locally.
   useEffect(() => {
+    let active = true
     const onStorage = (event) => {
-      if (event.key === null || WATCHED_KEYS.has(event.key)) refresh()
+      if (event.key === null || WATCHED_KEYS.has(event.key)) void refresh()
     }
     window.addEventListener('storage', onStorage)
-    return () => window.removeEventListener('storage', onStorage)
+
+    getCurrentUser()
+      .then((currentUser) => {
+        if (active) setSnapshot(readSnapshot(currentUser))
+      })
+      .catch((error) => {
+        if (!active) return
+        console.error('Could not restore the account session', error.code ?? error.message)
+        setSnapshot(readSnapshot(null, 'error', error))
+      })
+
+    return () => {
+      active = false
+      window.removeEventListener('storage', onStorage)
+    }
   }, [refresh])
 
   const register = useCallback(
     async (values) => {
       const result = await registerUser(values)
       if (result.ok) {
-        startSession(result.user.id)
-        refresh()
+        setSnapshot(readSnapshot(result.user))
+        writeJSON(STORAGE_KEYS.authVersion, Date.now())
       }
       return result
     },
-    [refresh],
+    [],
   )
 
   const login = useCallback(
     async (email, password) => {
       const result = await authenticate(email, password)
       if (result.ok) {
-        startSession(result.user.id)
-        refresh()
+        setSnapshot(readSnapshot(result.user))
+        writeJSON(STORAGE_KEYS.authVersion, Date.now())
       }
       return result
     },
-    [refresh],
+    [],
   )
 
-  /** Ends the session only; accounts and registrations stay saved. */
-  const logout = useCallback(() => {
-    endSession()
-    refresh()
-  }, [refresh])
+  /** Ends the server session only; accounts and initiative registrations stay saved. */
+  const logout = useCallback(async () => {
+    await endSession()
+    setSnapshot(readSnapshot(null))
+    writeJSON(STORAGE_KEYS.authVersion, Date.now())
+  }, [])
 
   const getRegistration = useCallback(
     (initiativeId) => registrations.find((entry) => entry.initiativeId === initiativeId) ?? null,
@@ -92,39 +115,46 @@ export function AuthProvider({ children }) {
 
   const joinInitiative = useCallback(
     (initiativeId) => {
-      // Always re-read the session: it may have ended in another tab.
-      const current = getCurrentUser()
-      if (!current) {
-        refresh()
+      if (!user) {
+        void refresh()
         return { ok: false, error: 'notLoggedIn' }
       }
-      const result = addRegistration(current.id, initiativeId)
-      refresh()
+      const result = addRegistration(user.id, initiativeId)
+      setSnapshot((current) => ({
+        ...current,
+        registrations: getUserRegistrations(user.id),
+        registrationCounts: getRegistrationCounts(),
+      }))
       return result
     },
-    [refresh],
+    [user, refresh],
   )
 
   const cancelRegistration = useCallback(
     (initiativeId) => {
-      const current = getCurrentUser()
-      if (!current) {
-        refresh()
+      if (!user) {
+        void refresh()
         return { ok: false, error: 'notLoggedIn' }
       }
-      const result = removeRegistration(current.id, initiativeId)
-      refresh()
+      const result = removeRegistration(user.id, initiativeId)
+      setSnapshot((current) => ({
+        ...current,
+        registrations: getUserRegistrations(user.id),
+        registrationCounts: getRegistrationCounts(),
+      }))
       return result
     },
-    [refresh],
+    [user, refresh],
   )
 
   const value = useMemo(
     () => ({
       user,
       isAuthenticated: Boolean(user),
+      authStatus,
+      authError,
+      refreshAuth: refresh,
       registrations,
-      persistent: isPersistentStorage(),
       register,
       login,
       logout,
@@ -133,7 +163,7 @@ export function AuthProvider({ children }) {
       joinInitiative,
       cancelRegistration,
     }),
-    [user, registrations, register, login, logout, getRegistration, getAvailability, joinInitiative, cancelRegistration],
+    [user, authStatus, authError, refresh, registrations, register, login, logout, getRegistration, getAvailability, joinInitiative, cancelRegistration],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

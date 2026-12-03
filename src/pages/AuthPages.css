@@ -4,7 +4,7 @@
   background:
     radial-gradient(circle at 100% 0%, rgb(43 140 126 / 0.14), transparent 45%),
     radial-gradient(circle at 0% 100%, rgb(233 154 82 / 0.1), transparent 40%),
-    var(--cream);
+    var(--surface-soft);
 }
 
 .auth__grid {
@@ -14,7 +14,7 @@
   max-width: 1040px;
   margin-inline: auto;
   border-radius: var(--radius-lg);
-  background: var(--white);
+  background: var(--surface);
   border: 1px solid var(--line);
   box-shadow: var(--shadow);
   overflow: hidden;
@@ -94,7 +94,6 @@
 }
 
 .auth__reason,
-.auth__demo,
 .auth__alert {
   display: flex;
   align-items: flex-start;
@@ -104,20 +103,14 @@
   font-size: 0.9rem;
 }
 .auth__reason .icon,
-.auth__demo .icon,
 .auth__alert .icon {
   flex-shrink: 0;
   margin-top: 0.2rem;
 }
 .auth__reason {
   background: var(--teal-50);
-  color: #1d5f56;
+  color: var(--teal-text);
   font-weight: 600;
-}
-.auth__demo {
-  background: var(--orange-50);
-  border: 1px dashed rgb(233 154 82 / 0.7);
-  color: var(--orange-700);
 }
 .auth__alert {
   background: #fbeceb;
@@ -148,13 +141,13 @@
   color: var(--muted);
 }
 .auth__switch a {
-  color: var(--green);
+  color: var(--green-text);
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 .auth__switch a:hover {
-  color: var(--forest);
+  color: var(--heading);
 }
 
 .auth__already {

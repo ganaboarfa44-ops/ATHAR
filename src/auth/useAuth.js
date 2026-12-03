@@ -2,7 +2,7 @@ import { useContext } from 'react'
 import { AuthContext } from './AuthContext.js'
 
 /**
- * Current demo session and initiative registrations.
+ * Current server account session and browser-local initiative registrations.
  *
  *   const { user, login, register, logout, isJoined, joinInitiative, cancelRegistration } = useAuth()
  */

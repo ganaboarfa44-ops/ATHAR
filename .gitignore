@@ -25,3 +25,8 @@ tests/e2e/screenshots
 *.njsproj
 *.sln
 *.sw?
+
+# Local environment files (never commit real secrets; .env.example holds placeholders only)
+.env
+.env.*
+!.env.example
