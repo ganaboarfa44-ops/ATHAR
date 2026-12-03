@@ -5,8 +5,6 @@ import { useLanguage } from '../i18n/useLanguage.js'
 import Icon from './Icon.jsx'
 import Logo from './Logo.jsx'
 
-const REPOSITORY_URL = 'https://github.com/ganaboarfa44-ops/ATHAR'
-
 export default function Footer() {
   const { t, formatNumber } = useLanguage()
   const { user } = useAuth()
@@ -50,10 +48,6 @@ export default function Footer() {
         <div className="footer__col">
           <h2 className="footer__title">{t('footer.projectTitle')}</h2>
           <p className="footer__text">{t('footer.projectText')}</p>
-          <a className="footer__repo" href={REPOSITORY_URL} target="_blank" rel="noopener noreferrer">
-            <Icon name="github" size={18} />
-            {t('footer.repository')}
-          </a>
         </div>
       </div>
 

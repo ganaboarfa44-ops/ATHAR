@@ -168,7 +168,6 @@ export const translations = {
       projectTitle: 'About the Project',
       projectText:
         'ATHAR is a platform for volunteering and community initiatives, connecting individuals with opportunities to contribute and create a positive impact.',
-      repository: 'GitHub repository',
       rights: '© {year} ATHAR. All rights reserved.',
       backToTop: 'Back to top',
     },
@@ -524,7 +523,6 @@ export const translations = {
       projectTitle: 'عن المشروع',
       projectText:
         'منصة ATHAR للعمل التطوعي والمبادرات المجتمعية، تربط الأفراد بالفرص التي تتيح لهم المساهمة في خدمة المجتمع وصناعة أثر إيجابي.',
-      repository: 'مستودع المشروع',
       rights: '© {year} ATHAR. جميع الحقوق محفوظة.',
       backToTop: 'العودة إلى الأعلى',
     },
