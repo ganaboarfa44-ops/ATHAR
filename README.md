@@ -59,6 +59,7 @@ ATHAR is a graduation project developed as part of the Digital Egypt Pioneers In
 - Configure `DATABASE_URL`, `ADMIN_USERNAME`, `ADMIN_PASSWORD` (at least 16 characters), `ADMIN_SESSION_SECRET` (at least 32 random bytes), and `GROQ_API_KEY` as server environment variables. The session secret signs separate admin and volunteer session tokens. Copy `.env.example` to `.env.local` for local work; on Vercel set the same values in Project Settings → Environment Variables, then redeploy.
 - Use a Supabase PostgreSQL connection string with TLS. URL-encode reserved characters in the database password (for example `#` as `%23`). Never commit `.env.local`.
 - TLS certificate verification is enabled by default and always required in production. For local development only, set `DATABASE_SSL_REJECT_UNAUTHORIZED=false` if your database certificate cannot be verified; this weakens protection against interception and should not be used in production.
+- If Vercel logs `SELF_SIGNED_CERT_IN_CHAIN`, download the database root certificate from Supabase **Database Settings → SSL Configuration**, set `DATABASE_SSL_CA` to its PEM contents in Vercel's Production environment, and redeploy. Certificate verification remains enabled.
 
 ### Donations (Paymob test mode)
 

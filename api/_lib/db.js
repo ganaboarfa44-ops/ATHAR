@@ -4,6 +4,40 @@ let pool
 let schemaReady
 let usersSchemaReady
 
+export function createDatabasePoolConfig(connectionString, env = process.env) {
+  const url = new URL(connectionString)
+  for (const parameter of [
+    'ssl',
+    'sslmode',
+    'sslrootcert',
+    'sslcert',
+    'sslkey',
+    'sslnegotiation',
+    'uselibpqcompat',
+  ]) {
+    url.searchParams.delete(parameter)
+  }
+
+  const rejectUnauthorized = !(
+    env.NODE_ENV === 'development' &&
+    env.DATABASE_SSL_REJECT_UNAUTHORIZED === 'false'
+  )
+  const ca = typeof env.DATABASE_SSL_CA === 'string'
+    ? env.DATABASE_SSL_CA.replace(/\\n/g, '\n').trim()
+    : ''
+
+  return {
+    connectionString: url.toString(),
+    max: 1,
+    connectionTimeoutMillis: 5_000,
+    idleTimeoutMillis: 10_000,
+    ssl: {
+      rejectUnauthorized,
+      ...(ca ? { ca } : {}),
+    },
+  }
+}
+
 export async function getPool() {
   const connectionString = process.env.DATABASE_URL
   if (!connectionString) {
@@ -13,17 +47,7 @@ export async function getPool() {
   }
 
   if (!pool) {
-    const rejectUnauthorized = !(
-      process.env.NODE_ENV === 'development' &&
-      process.env.DATABASE_SSL_REJECT_UNAUTHORIZED === 'false'
-    )
-    pool = new Pool({
-      connectionString,
-      max: 1,
-      connectionTimeoutMillis: 5_000,
-      idleTimeoutMillis: 10_000,
-      ssl: { rejectUnauthorized },
-    })
+    pool = new Pool(createDatabasePoolConfig(connectionString))
     pool.on('error', (error) => {
       console.error('PostgreSQL pool error', error.code ?? error.name)
     })
