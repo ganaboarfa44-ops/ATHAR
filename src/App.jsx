@@ -21,6 +21,9 @@ import LoginPage from './pages/LoginPage.jsx'
 import MyInitiativesPage from './pages/MyInitiativesPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
+import DonatePage from './pages/DonatePage.jsx'
+import DonationResultPage from './pages/DonationResultPage.jsx'
+import AboutPage from './pages/AboutPage.jsx'
 import { matchPath } from './router/matchPath.js'
 import { RouterProvider } from './router/RouterProvider.jsx'
 import { useRouter } from './router/useRouter.js'
@@ -33,6 +36,9 @@ const ROUTES = [
   { path: '/initiatives/:id', Page: InitiativeDetailsPage },
   { path: '/login', Page: LoginPage },
   { path: '/register', Page: RegisterPage },
+  { path: '/donate', Page: DonatePage },
+  { path: '/donation-result', Page: DonationResultPage },
+  { path: '/about', Page: AboutPage },
   { path: '/my-initiatives', Page: MyInitiativesPage, requiresAuth: true },
   { path: '/admin', Page: AdminPage },
 ]

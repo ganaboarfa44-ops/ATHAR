@@ -9,6 +9,8 @@ import authLoginHandler from './api/auth/login.js'
 import authLogoutHandler from './api/auth/logout.js'
 import authRegisterHandler from './api/auth/register.js'
 import authSessionHandler from './api/auth/session.js'
+import paymobCheckoutHandler from './api/paymob/checkout.js'
+import paymobVerifyHandler from './api/paymob/verify.js'
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
@@ -42,6 +44,16 @@ export default defineConfig(({ mode }) => {
               '/login': adminLoginHandler,
               '/logout': adminLogoutHandler,
               '/responses': adminResponsesHandler,
+            }
+            const handler = handlers[route]
+            if (handler) return handler(req, res)
+            return next()
+          })
+          server.middlewares.use('/api/paymob', (req, res, next) => {
+            const route = new URL(req.url, 'http://localhost').pathname
+            const handlers = {
+              '/checkout': paymobCheckoutHandler,
+              '/verify': paymobVerifyHandler,
             }
             const handler = handlers[route]
             if (handler) return handler(req, res)

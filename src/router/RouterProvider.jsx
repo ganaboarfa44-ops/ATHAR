@@ -5,7 +5,7 @@ import { RouterContext } from './RouterContext.js'
  * Minimal client-side router built on the History API (no dependency).
  *
  * - navigate('/initiatives')            push a new entry and scroll to top
- * - navigate('/#about')                 go to a page and scroll to an element id
+ * - navigate('/#section')               go to a page and scroll to an element id
  * - navigate(url, { replace: true, scroll: false })  update the URL in place
  *
  * Production hosting must serve index.html for unknown paths (SPA fallback).

@@ -20,6 +20,7 @@ export default function WhyAthar() {
           eyebrow={t('why.eyebrow')}
           title={t('why.title')}
           description={t('why.description')}
+          titleAs="h1"
         />
         <ul className="features">
           {FEATURES.map((feature, index) => (

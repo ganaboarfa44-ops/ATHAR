@@ -13,12 +13,16 @@ export async function getPool() {
   }
 
   if (!pool) {
+    const rejectUnauthorized = !(
+      process.env.NODE_ENV === 'development' &&
+      process.env.DATABASE_SSL_REJECT_UNAUTHORIZED === 'false'
+    )
     pool = new Pool({
       connectionString,
       max: 1,
       connectionTimeoutMillis: 5_000,
       idleTimeoutMillis: 10_000,
-      ssl: { rejectUnauthorized: true },
+      ssl: { rejectUnauthorized },
     })
     pool.on('error', (error) => {
       console.error('PostgreSQL pool error', error.code ?? error.name)

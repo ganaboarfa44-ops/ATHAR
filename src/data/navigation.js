@@ -6,11 +6,14 @@ export const EXPLORE_PATH = '/initiatives'
 export const LOGIN_PATH = '/login'
 export const REGISTER_PATH = '/register'
 export const MY_INITIATIVES_PATH = '/my-initiatives'
+export const DONATE_PATH = '/donate'
+export const ABOUT_PATH = '/about'
 
 export const NAV_LINKS = [
   { key: 'home', to: '/', match: (pathname) => pathname === '/' },
   { key: 'explore', to: EXPLORE_PATH, match: (pathname) => pathname.startsWith(EXPLORE_PATH) },
-  { key: 'about', to: '/#about', match: () => false },
+  { key: 'donate', to: DONATE_PATH, match: (pathname) => pathname === DONATE_PATH },
+  { key: 'about', to: ABOUT_PATH, match: (pathname) => pathname === ABOUT_PATH },
 ]
 
 /** Extra link shown only to logged-in volunteers. */

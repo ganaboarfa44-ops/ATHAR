@@ -7,7 +7,10 @@ ATHAR is a graduation project developed as part of the Digital Egypt Pioneers In
 ## Features
 
 ### Home
-- Hero section with calls to action, four featured initiatives, "ATHAR at a glance" statistics (labelled as demo values), the "Why ATHAR?" section (the navbar's "About Us" link scrolls to it) and a closing call to action.
+- Hero section with calls to action, four featured initiatives, "ATHAR at a glance" statistics (labelled as demo values), and a closing call to action.
+
+### About Us (`/about`)
+- Explains why ATHAR was created and highlights how the platform helps people discover initiatives, connect with organizers, track impact and celebrate achievements.
 
 ### Explore Initiatives (`/initiatives`)
 - Search by title, description, category or governorate, in English or Arabic (Arabic letter variants and diacritics are normalised, so "اسيوط" also finds "أسيوط").
@@ -55,6 +58,14 @@ ATHAR is a graduation project developed as part of the Digital Egypt Pioneers In
 - PostgreSQL stores the saved replies. The server initializes the table on first use; no admin or database credentials are included in frontend bundles.
 - Configure `DATABASE_URL`, `ADMIN_USERNAME`, `ADMIN_PASSWORD` (at least 16 characters), `ADMIN_SESSION_SECRET` (at least 32 random bytes), and `GROQ_API_KEY` as server environment variables. The session secret signs separate admin and volunteer session tokens. Copy `.env.example` to `.env.local` for local work; on Vercel set the same values in Project Settings → Environment Variables, then redeploy.
 - Use a Supabase PostgreSQL connection string with TLS. URL-encode reserved characters in the database password (for example `#` as `%23`). Never commit `.env.local`.
+- TLS certificate verification is enabled by default and always required in production. For local development only, set `DATABASE_SSL_REJECT_UNAUTHORIZED=false` if your database certificate cannot be verified; this weakens protection against interception and should not be used in production.
+
+### Donations (Paymob test mode)
+
+- Set `PAYMOB_API_KEY`, `PAYMOB_INTEGRATION_ID`, and `PAYMOB_IFRAME_ID` to the test-mode values from your Paymob account. Also set `PAYMOB_HMAC_SECRET`; the donation result page uses it to verify Paymob's signed callback instead of trusting a user-editable `success=true` query parameter.
+- Configure the Paymob integration's redirection URL to `http://localhost:5173/donation-result` for local testing. For a deployment, use `https://YOUR_DOMAIN/donation-result`.
+- Keep these variables server-side (never use a `VITE_` prefix). On Vercel, add them in Project Settings → Environment Variables for the intended environment, then redeploy.
+- The `/donate` page uses Paymob's test checkout. Successful test payments are verified on the server; no real charge is made while the Paymob test integration is used.
 
 ### Quality
 - Responsive layout for mobile, tablet and desktop.
@@ -166,7 +177,7 @@ ATHAR/
 │   ├── hooks/               # usePageTitle, useFocusAfterRender
 │   ├── i18n/                # English/Arabic translations and language provider
 │   ├── notice/              # Toast notifications
-│   ├── pages/               # Home, Explore, Initiative Details, Admin, Login, Register, My Initiatives, Not Found
+│   ├── pages/               # Home, About, Explore, Initiative Details, Donations, Admin, Login, Register, My Initiatives, Not Found
 │   ├── router/              # Client-side router and Link
 │   ├── services/            # Account API, Local Storage access and initiative registrations
 │   └── utils/               # Availability/date rules, search, validation, safe redirects

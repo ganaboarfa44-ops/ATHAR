@@ -2119,6 +2119,14 @@
 [dir='rtl'] .chatbot__trigger {
   padding: 0.45rem 0.45rem 0.45rem 1rem;
 }
+.chatbot__trigger[aria-expanded='true'] {
+  justify-content: center;
+  width: 58px;
+  min-width: 58px;
+  height: 58px;
+  padding: 0;
+  border-radius: 50%;
+}
 .chatbot__trigger-icon {
   display: grid;
   place-items: center;
@@ -2176,15 +2184,23 @@
 .chatbot__close {
   display: grid;
   place-items: center;
-  width: 42px;
-  height: 42px;
-  border: 0;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid rgb(248 247 242 / 0.28);
   border-radius: 50%;
   background: rgb(255 255 255 / 0.1);
   color: var(--cream);
+  transition: background-color 180ms ease, border-color 180ms ease, transform 180ms ease;
 }
 .chatbot__close:hover {
+  transform: rotate(90deg);
+  border-color: rgb(248 247 242 / 0.55);
   background: rgb(255 255 255 / 0.18);
+}
+.chatbot__close:focus-visible {
+  border-radius: 50%;
 }
 .chatbot__messages {
   display: flex;

@@ -3,6 +3,9 @@ import { useLanguage } from '../i18n/useLanguage.js'
 import Icon from './Icon.jsx'
 
 const STORAGE_KEY = 'athar.chatbot.messages'
+const MAX_MESSAGE_LENGTH = 1_000
+const MAX_HISTORY_MESSAGES = 4
+const MAX_HISTORY_MESSAGE_LENGTH = 500
 
 function readMessages(language) {
   try {
@@ -35,6 +38,7 @@ export default function ChatBot() {
   const [draft, setDraft] = useState('')
   const [isSending, setIsSending] = useState(false)
   const logRef = useRef(null)
+  const sendingRef = useRef(false)
   const instanceId = useId()
   const messageSequence = useRef(0)
 
@@ -52,7 +56,8 @@ export default function ChatBot() {
 
   async function send(text) {
     const clean = text.trim()
-    if (!clean || isSending) return
+    if (!clean || sendingRef.current) return
+    sendingRef.current = true
     const sequence = ++messageSequence.current
     const userMessage = { id: `${instanceId}-${sequence}-user`, role: 'user', text: clean }
     setMessages((current) => [...current, userMessage])
@@ -67,10 +72,10 @@ export default function ChatBot() {
           messages: [
             ...messages
               .filter((message) => message.id !== 'welcome')
-              .slice(-10)
+              .slice(-MAX_HISTORY_MESSAGES)
               .map((message) => ({
                 role: message.role,
-                content: message.text,
+                content: message.text.slice(-MAX_HISTORY_MESSAGE_LENGTH),
               })),
             { role: 'user', content: clean },
           ],
@@ -93,6 +98,7 @@ export default function ChatBot() {
         text: t('chat.error'),
       }])
     } finally {
+      sendingRef.current = false
       setIsSending(false)
     }
   }
@@ -103,8 +109,8 @@ export default function ChatBot() {
   }
 
   const prompts = language === 'ar'
-    ? ['مبادرة بيئة', 'مبادرة تعليم', 'كيف أنضم؟']
-    : ['Environment initiatives', 'Education initiatives', 'How do I join?']
+    ? ['كيف أنضم؟', 'من صممك؟']
+    : ['How do I join?', 'Who designed you?']
 
   return (
     <aside className="chatbot" aria-label={t('chat.label')}>
@@ -152,6 +158,7 @@ export default function ChatBot() {
               onChange={(event) => setDraft(event.target.value)}
               placeholder={t('chat.placeholder')}
               autoComplete="off"
+              maxLength={MAX_MESSAGE_LENGTH}
               disabled={isSending}
             />
             <button type="submit" aria-label={t('chat.send')} disabled={!draft.trim() || isSending}>

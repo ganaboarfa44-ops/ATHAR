@@ -1,0 +1,57 @@
+.donation-page {
+  min-height: 55vh;
+  padding-bottom: clamp(3rem, 8vw, 5rem);
+  background: var(--surface-soft);
+}
+
+.donation-page__content {
+  position: relative;
+  z-index: 1;
+  margin-top: -1.5rem;
+}
+
+.donation-card {
+  display: grid;
+  gap: 1.15rem;
+  width: min(100%, 38rem);
+  margin-inline: auto;
+  padding: clamp(1.25rem, 4vw, 2.25rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.donation-card__test-note {
+  padding: 0.8rem 1rem;
+  border-radius: var(--radius-sm);
+  background: var(--teal-50);
+  color: var(--teal-text);
+  font-weight: 600;
+}
+
+.donation-card__error {
+  color: #8a3128;
+  font-weight: 600;
+}
+
+.donation-card > .btn {
+  width: 100%;
+}
+
+.donation-result {
+  margin-block: clamp(3rem, 8vw, 5rem);
+  text-align: center;
+}
+
+.donation-result__title {
+  font-size: clamp(1.6rem, 4vw, 2.25rem);
+}
+
+.donation-result__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}

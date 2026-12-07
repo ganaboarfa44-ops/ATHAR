@@ -1,0 +1,140 @@
+.team-carousel-section {
+  padding-block: clamp(3.5rem, 8vw, 6rem);
+  background: var(--surface);
+}
+
+.team-carousel-section:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: -3px;
+}
+
+.team-carousel__controls {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr) 4rem;
+  align-items: center;
+  gap: clamp(0.5rem, 3vw, 1.5rem);
+  max-width: 860px;
+  margin: clamp(1.5rem, 4vw, 2.5rem) auto 0;
+  direction: ltr;
+}
+
+.team-carousel__arrow {
+  display: grid;
+  place-items: center;
+  width: 3.75rem;
+  height: 3.75rem;
+  padding: 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--green-text);
+  box-shadow: var(--shadow-sm);
+  transition: background-color 180ms ease, color 180ms ease, transform 180ms ease;
+}
+
+.team-carousel__arrow:hover {
+  transform: scale(1.06);
+  background: var(--green);
+  color: var(--cream);
+}
+
+.team-carousel__arrow:focus-visible,
+.team-carousel__dot:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 3px;
+}
+
+.team-carousel__arrow svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.team-carousel__stage {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: clamp(7rem, 20vw, 11rem);
+  overflow: hidden;
+  direction: ltr;
+  text-align: center;
+  touch-action: pan-y;
+  user-select: none;
+  cursor: grab;
+}
+
+.team-carousel__stage:active {
+  cursor: grabbing;
+}
+
+.team-carousel__name {
+  color: var(--heading);
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 6vw, 4.25rem);
+  font-weight: 700;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  animation: team-name-enter 280ms ease both;
+}
+
+.team-carousel__dots {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: 1.25rem;
+  direction: ltr;
+}
+
+.team-carousel__dot {
+  width: 0.7rem;
+  height: 0.7rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--green-100);
+  transition: width 180ms ease, background-color 180ms ease;
+}
+
+.team-carousel__dot.is-active {
+  width: 1.8rem;
+  background: var(--green);
+}
+
+@keyframes team-name-enter {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 480px) {
+  .team-carousel__controls {
+    grid-template-columns: 2.8rem minmax(0, 1fr) 2.8rem;
+  }
+
+  .team-carousel__arrow {
+    width: 2.7rem;
+    height: 2.7rem;
+    padding: 0.45rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .team-carousel__arrow,
+  .team-carousel__dot {
+    transition: none;
+  }
+
+  .team-carousel__name {
+    animation: none;
+  }
+}
