@@ -18,7 +18,14 @@ import './MyInitiativesPage.css'
 /** Initiatives the logged-in volunteer has joined (route is protected in App.jsx). */
 export default function MyInitiativesPage() {
   const { t, pick, formatDate } = useLanguage()
-  const { user, registrations, cancelRegistration, getAvailability } = useAuth()
+  const {
+    user,
+    registrations,
+    registrationError,
+    refreshAuth,
+    cancelRegistration,
+    getAvailability,
+  } = useAuth()
   const notify = useNotice()
   const [pendingCancel, setPendingCancel] = useState(null)
   const [summaryRef, focusSummary] = useFocusAfterRender()
@@ -36,14 +43,26 @@ export default function MyInitiativesPage() {
 
   if (!user) return null
 
-  const confirmCancel = () => {
+  const confirmCancel = async () => {
     const initiative = pendingCancel
     setPendingCancel(null)
-    if (initiative && cancelRegistration(initiative.id).ok) {
-      notify('notices.cancelled', { tone: 'success', params: { title: initiative.title } })
+    if (!initiative) return
+    let cancelled = false
+    try {
+      const result = await cancelRegistration(initiative.id)
+      if (result.ok) {
+        cancelled = true
+        notify('notices.cancelled', { tone: 'success', params: { title: initiative.title } })
+      } else if (result.error === 'notLoggedIn') {
+        notify('notices.sessionEnded', { tone: 'error' })
+      } else {
+        notify('notices.cancelFailed', { tone: 'error' })
+      }
+    } catch (error) {
+      console.error('Could not cancel initiative registration', error.code ?? error.message)
+      notify('notices.cancelFailed', { tone: 'error' })
     }
-    // The card (and the button that had focus) is gone — move focus to the summary.
-    focusSummary()
+    if (cancelled) focusSummary()
   }
 
   return (
@@ -69,7 +88,21 @@ export default function MyInitiativesPage() {
             )}
           </div>
 
-          {joined.length > 0 ? (
+          {registrationError ? (
+            <div role="alert">
+              <EmptyState
+                icon="alert"
+                title={t('myInitiatives.loadFailedTitle')}
+                text={t('myInitiatives.loadFailedText')}
+                action={
+                  <button type="button" className="btn btn--primary" onClick={refreshAuth}>
+                    <Icon name="reset" size={18} />
+                    {t('errorBoundary.retry')}
+                  </button>
+                }
+              />
+            </div>
+          ) : joined.length > 0 ? (
             <ul className="cards-grid cards-grid--3 my-initiatives__grid">
               {joined.map(({ entry, initiative }) => (
                 <li key={initiative.id}>

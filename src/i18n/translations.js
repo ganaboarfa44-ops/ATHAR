@@ -191,6 +191,8 @@ export const translations = {
       joined: 'You have joined “{title}”.',
       alreadyJoined: 'You have already joined this initiative.',
       cancelled: 'Your registration for “{title}” has been cancelled.',
+      cancelFailed: 'We couldn’t cancel your registration. Please try again.',
+      registrationLoadFailed: 'Could not load initiative registrations. Some participation details may be out of date; please try again.',
       sessionEnded: 'Your session has ended. Please log in again.',
       joinFull: 'Sorry, “{title}” is full. All volunteer spots have been taken.',
       joinEnded: 'Sorry, “{title}” has ended and is no longer accepting volunteers.',
@@ -383,6 +385,8 @@ export const translations = {
       emptyText:
         'Explore volunteer opportunities and join the ones that matter to you. They will appear here.',
       emptyAction: 'Explore initiatives',
+      loadFailedTitle: 'Could not load your initiatives',
+      loadFailedText: 'Your registrations could not be retrieved. Check your connection and try again.',
     },
     notFound: {
       title: 'Page not found',
@@ -578,6 +582,8 @@ export const translations = {
       joined: 'انضممت إلى «{title}».',
       alreadyJoined: 'أنت منضم بالفعل إلى هذه المبادرة.',
       cancelled: 'تم إلغاء تسجيلك في «{title}».',
+      cancelFailed: 'تعذّر إلغاء تسجيلك. يرجى المحاولة مرة أخرى.',
+      registrationLoadFailed: 'تعذر تحميل تسجيلات المبادرات. قد تكون بعض بيانات المشاركة غير محدثة؛ يرجى المحاولة مرة أخرى.',
       sessionEnded: 'انتهت جلستك. يرجى تسجيل الدخول مرة أخرى.',
       joinFull: 'عذرًا، اكتمل العدد في «{title}». تم حجز جميع أماكن المتطوعين.',
       joinEnded: 'عذرًا، انتهت مبادرة «{title}» ولم تعد تستقبل متطوعين.',
@@ -809,6 +815,8 @@ export const translations = {
       emptyTitle: 'لم تنضم إلى أي مبادرة بعد',
       emptyText: 'استكشف فرص التطوع وانضم إلى المبادرات التي تهمك، وستظهر هنا.',
       emptyAction: 'استكشف المبادرات',
+      loadFailedTitle: 'تعذر تحميل مبادراتك',
+      loadFailedText: 'تعذر استرجاع تسجيلاتك. تحقق من اتصالك وحاول مرة أخرى.',
     },
     notFound: {
       title: 'الصفحة غير موجودة',

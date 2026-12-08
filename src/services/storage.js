@@ -8,7 +8,6 @@
  */
 
 export const STORAGE_KEYS = {
-  registrations: 'athar_initiative_registrations',
   authVersion: 'athar_auth_update',
 }
 

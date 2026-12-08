@@ -12,6 +12,8 @@
     "test:unit": "node --test \"tests/unit/*.test.js\""
   },
   "dependencies": {
+    "@vercel/functions": "^3.12.2",
+    "nodemailer": "^10.6.4",
     "pg": "^8.16.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

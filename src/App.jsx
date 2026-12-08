@@ -69,12 +69,20 @@ function RedirectToLogin() {
 function Layout() {
   const { t } = useLanguage()
   const { location } = useRouter()
-  const { isAuthenticated, authStatus, authError, refreshAuth } = useAuth()
+  const { isAuthenticated, authStatus, authError, registrationError, refreshAuth } = useAuth()
+  const notify = useNotice()
 
   const { Page, params, requiresAuth } = resolveRoute(location.pathname)
   const blocked = requiresAuth && authStatus === 'ready' && !isAuthenticated
   const waitingForAuth = requiresAuth && authStatus === 'loading'
   const authUnavailable = requiresAuth && authStatus === 'error'
+  const registrationLoadFailed = Boolean(registrationError)
+
+  useEffect(() => {
+    if (registrationLoadFailed) {
+      notify('notices.registrationLoadFailed', { tone: 'error' })
+    }
+  }, [registrationLoadFailed, notify])
 
   return (
     <>

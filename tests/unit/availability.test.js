@@ -9,10 +9,7 @@
  * module keeps data in memory, so each test starts from an empty list.
  */
 import assert from 'node:assert/strict'
-import { beforeEach, describe, test } from 'node:test'
-import { addRegistration, getRegistrationCounts, getUserRegistrations, removeRegistration } from '../../src/services/registrationService.js'
-import { getInitiativeById } from '../../src/data/initiatives.js'
-import { STORAGE_KEYS, readJSON, writeJSON } from '../../src/services/storage.js'
+import { describe, test } from 'node:test'
 import {
   cancelConfirmKey,
   compareEventDates,
@@ -29,25 +26,6 @@ import {
 const at = (day, time = '12:00') => new Date(`${day}T${time}:00`)
 const TODAY = '2026-12-12'
 const NOW = at(TODAY)
-
-const fixtures = {
-  small: { id: 'small', date: '2026-12-20', volunteersNeeded: 3 },
-  today: { id: 'today', date: TODAY, volunteersNeeded: 5 },
-  past: { id: 'past', date: '2026-12-11', volunteersNeeded: 5 },
-  noDate: { id: 'noDate', volunteersNeeded: 5 },
-  badDate: { id: 'badDate', date: '2026-02-30', volunteersNeeded: 5 },
-  noCapacity: { id: 'noCapacity', date: '2026-12-20' },
-}
-const findInitiative = (id) => fixtures[id] ?? null
-const join = (userId, initiativeId, now = NOW) => addRegistration(userId, initiativeId, { now, findInitiative })
-const stored = () => readJSON(STORAGE_KEYS.registrations, [])
-const seed = (initiativeId, count) =>
-  writeJSON(STORAGE_KEYS.registrations, [
-    ...stored(),
-    ...Array.from({ length: count }, (_, i) => ({ userId: `other-${initiativeId}-${i}`, initiativeId, joinedAt: NOW.toISOString() })),
-  ])
-
-beforeEach(() => writeJSON(STORAGE_KEYS.registrations, []))
 
 describe('dates', () => {
   test('valid calendar dates are accepted and normalised', () => {
@@ -148,99 +126,6 @@ describe('capacity and available spots', () => {
     }
     assert.equal(getAvailability({ volunteersNeeded: 3 }, 3, NOW).status, 'unscheduled') // wins over full
     assert.doesNotThrow(() => getAvailability(undefined, 0, NOW))
-  })
-})
-
-describe('joining (registrationService)', () => {
-  test('joining the last available spot succeeds and fills the initiative', () => {
-    seed('small', 2)
-    assert.deepEqual(join('me', 'small'), { ok: true })
-    assert.equal(getRegistrationCounts().small, 3)
-    assert.equal(getAvailability(fixtures.small, getRegistrationCounts().small, NOW).status, 'full')
-  })
-
-  test('joining a full initiative is refused and nothing is written', () => {
-    seed('small', 3)
-    const before = JSON.stringify(stored())
-    assert.deepEqual(join('late', 'small'), { ok: false, error: 'full' })
-    assert.equal(JSON.stringify(stored()), before)
-  })
-
-  test('many join attempts can never overbook', () => {
-    const results = Array.from({ length: 10 }, (_, i) => join(`user-${i}`, 'small'))
-    assert.equal(results.filter((result) => result.ok).length, 3)
-    assert.equal(results.filter((result) => result.error === 'full').length, 7)
-    assert.equal(getRegistrationCounts().small, 3)
-  })
-
-  test('repeated clicks by the same user create one registration', () => {
-    const results = Array.from({ length: 5 }, () => join('me', 'small'))
-    assert.equal(results[0].ok, true)
-    assert.ok(results.slice(1).every((result) => result.error === 'alreadyJoined'))
-    assert.equal(getUserRegistrations('me').length, 1)
-  })
-
-  test('an existing member is told "already joined", not "full"', () => {
-    join('me', 'small')
-    seed('small', 2)
-    assert.deepEqual(join('me', 'small'), { ok: false, error: 'alreadyJoined' })
-  })
-
-  test('cancelling restores a spot that someone else can take', () => {
-    seed('small', 2)
-    join('me', 'small')
-    assert.equal(join('next', 'small').error, 'full')
-    assert.equal(removeRegistration('me', 'small').ok, true)
-    assert.equal(getRegistrationCounts().small, 2)
-    assert.equal(getAvailability(fixtures.small, getRegistrationCounts().small, NOW).remaining, 1)
-    assert.deepEqual(join('next', 'small'), { ok: true })
-  })
-
-  test('joining a past initiative is refused and nothing is written', () => {
-    assert.deepEqual(join('me', 'past'), { ok: false, error: 'ended' })
-    assert.equal(stored().length, 0)
-  })
-
-  test('joining an initiative dated today is allowed (morning and late evening)', () => {
-    assert.deepEqual(join('early', 'today', at(TODAY, '00:01')), { ok: true })
-    assert.deepEqual(join('late', 'today', at(TODAY, '23:59')), { ok: true })
-    assert.deepEqual(join('tomorrow', 'today', at('2026-12-13', '00:01')), { ok: false, error: 'ended' })
-  })
-
-  test('missing or invalid dates block joining (without crashing) and write nothing', () => {
-    assert.deepEqual(join('me', 'noDate'), { ok: false, error: 'unscheduled' })
-    assert.deepEqual(join('me', 'badDate'), { ok: false, error: 'unscheduled' })
-    assert.equal(stored().length, 0)
-  })
-
-  test('a member of an initiative whose date became unknown is told "already joined"', () => {
-    writeJSON(STORAGE_KEYS.registrations, [{ userId: 'me', initiativeId: 'noDate', joinedAt: NOW.toISOString() }])
-    assert.deepEqual(join('me', 'noDate'), { ok: false, error: 'alreadyJoined' })
-  })
-
-  test('no capacity limit: joining is not limited', () => {
-    seed('noCapacity', 100)
-    assert.deepEqual(join('me', 'noCapacity'), { ok: true })
-  })
-
-  test('unknown initiatives cannot be joined', () => {
-    assert.deepEqual(join('me', 'does-not-exist'), { ok: false, error: 'notFound' })
-  })
-
-  test('the joined time is recorded', () => {
-    join('me', 'small')
-    assert.equal(getUserRegistrations('me')[0].joinedAt, NOW.toISOString())
-  })
-
-  test('real data: digital-skills has 10 spots', () => {
-    // Real capacity, but an explicit date: the loaded sample dates roll with the
-    // machine's clock, so this test pins both "today" and the event date.
-    const now = at('2026-11-30')
-    const digitalSkills = { ...getInitiativeById('digital-skills'), date: '2027-02-20' }
-    assert.equal(digitalSkills.volunteersNeeded, 10)
-    const findReal = (id) => (id === 'digital-skills' ? digitalSkills : null)
-    for (let i = 0; i < 10; i++) assert.equal(addRegistration(`v${i}`, 'digital-skills', { now, findInitiative: findReal }).ok, true)
-    assert.deepEqual(addRegistration('v10', 'digital-skills', { now, findInitiative: findReal }), { ok: false, error: 'full' })
   })
 })
 

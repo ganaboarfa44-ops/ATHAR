@@ -2,7 +2,7 @@
 
 ATHAR is a web platform designed to connect volunteers with community initiatives and make it easier for people to discover opportunities to contribute to their communities.
 
-ATHAR is a graduation project developed as part of the Digital Egypt Pioneers Initiative (DEPI). It is a single-page React application with serverless API routes for the Groq chatbot, account authentication, and the protected admin dashboard. Volunteer accounts and saved chatbot replies are stored in PostgreSQL; initiative registrations remain local-browser demo data.
+ATHAR is a graduation project developed as part of the Digital Egypt Pioneers Initiative (DEPI). It is a single-page React application with serverless API routes for the Groq chatbot, account authentication, initiative registrations, and the protected admin dashboard. Volunteer accounts, registrations, and saved chatbot replies are stored in PostgreSQL.
 
 ## Features
 
@@ -25,6 +25,7 @@ ATHAR is a graduation project developed as part of the Digital Egypt Pioneers In
 
 ### Accounts
 - **Register** (`/register`): full name (at least 2 characters), email, password (at least 8 characters) and confirmation, with inline validation and duplicate-email detection (case- and space-insensitive). Accounts are saved in PostgreSQL and passwords are stored as scrypt hashes.
+- A welcome email is queued after successful registration. Gmail delivery failures are logged but do not undo or delay account creation.
 - **Log in** (`/login`) and **log out**. Logging out ends the session only; accounts and registrations stay saved.
 - After logging in or registering, visitors return to the page they came from (for example the initiative they wanted to join).
 - Server-managed `HttpOnly` sessions survive page refresh and stay in sync across open tabs. Account data is available across browsers and devices using the same deployment.
@@ -33,6 +34,8 @@ ATHAR is a graduation project developed as part of the Digital Egypt Pioneers In
 - Visitors are asked to log in or register before joining; nothing is joined automatically.
 - Logged-in volunteers join from the initiative's details page and can cancel with a confirmation dialog, either there or from My Initiatives.
 - **Capacity:** each initiative has a number of volunteer spots (`volunteersNeeded`). Spots left = spots − volunteers who joined. A full initiative shows **Full** and cannot be joined; cancelling frees a spot immediately.
+- Registrations are stored in PostgreSQL and shared across browsers and devices for the same account. A confirmation email is queued only after the registration transaction commits.
+- Joins saved by older versions only in a browser's Local Storage are not migrated automatically.
 - **Dates:** an initiative can be joined until the end of its date (the volunteer's local date). From the next day it shows **Ended** and cannot be joined. An initiative without a valid date shows **Not open yet** and cannot be joined until its date is announced.
 - These rules are enforced when joining (not only by disabling the button), so an out-of-date page cannot overbook or join an ended initiative.
 - Cancelling is always possible; the confirmation explains when re-joining will not be possible (for example after an initiative has ended).
@@ -61,6 +64,12 @@ ATHAR is a graduation project developed as part of the Digital Egypt Pioneers In
 - TLS certificate verification is enabled by default and always required in production. For local development only, set `DATABASE_SSL_REJECT_UNAUTHORIZED=false` if your database certificate cannot be verified; this weakens protection against interception and should not be used in production.
 - If Vercel logs `SELF_SIGNED_CERT_IN_CHAIN`, download the database root certificate from Supabase **Database Settings → SSL Configuration**, set `DATABASE_SSL_CA` to its PEM contents in Vercel's Production environment, and redeploy. Certificate verification remains enabled.
 
+### Transactional email (Gmail SMTP)
+
+- Set `SMTP_USER` to the Gmail address used to send email and `SMTP_PASS` to a Google App Password. Do not use the normal Gmail account password. Google requires 2-Step Verification before creating an App Password.
+- For local development, set these values in the ignored `.env` or `.env.local` file. `.env.example` contains placeholders only.
+- On Vercel, add `SMTP_USER` and `SMTP_PASS` in Project Settings → Environment Variables for the required environments, then redeploy. Emails are scheduled in the background; SMTP failures are logged and do not fail account registration or initiative joining.
+
 ### Donations (Paymob test mode)
 
 - Set `PAYMOB_API_KEY`, `PAYMOB_INTEGRATION_ID`, and `PAYMOB_IFRAME_ID` to the test-mode values from your Paymob account. Also set `PAYMOB_HMAC_SECRET`; the donation result page uses it to verify Paymob's signed callback instead of trusting a user-editable `success=true` query parameter.
@@ -77,9 +86,10 @@ ATHAR is a graduation project developed as part of the Digital Egypt Pioneers In
 ## Technology Stack
 
 - React 19 and Vite 8 (JavaScript, ES modules)
-- PostgreSQL (Supabase) via the `pg` Node.js client for volunteer accounts and saved chatbot replies
+- PostgreSQL (Supabase) via the `pg` Node.js client for volunteer accounts, initiative registrations, and saved chatbot replies
+- Nodemailer with Gmail SMTP for transactional welcome and participation-confirmation emails
 - CSS (no UI framework) and inline SVG icons
-- Local Storage for initiative registrations and the language/theme preferences; no account or password data is stored in the browser
+- Local Storage for language/theme preferences and cross-tab session refresh signals; no account, password, or registration data is stored in the browser
 - A small custom client-side router (History API)
 - ESLint
 - Browser tests that drive headless Chrome through the DevTools Protocol, and unit tests with Node's built-in test runner (no extra test packages)
@@ -165,7 +175,7 @@ ATHAR/
 ├── vite.config.js
 ├── eslint.config.js
 ├── package.json
-├── api/                     # Groq chat, account authentication and admin serverless routes
+├── api/                     # Chat, account, registration and admin routes; transactional email
 ├── public/                  # Static files (site icon)
 ├── src/
 │   ├── main.jsx             # Entry point
@@ -180,7 +190,7 @@ ATHAR/
 │   ├── notice/              # Toast notifications
 │   ├── pages/               # Home, About, Explore, Initiative Details, Donations, Admin, Login, Register, My Initiatives, Not Found
 │   ├── router/              # Client-side router and Link
-│   ├── services/            # Account API, Local Storage access and initiative registrations
+│   ├── services/            # Account and registration API clients; local preferences
 │   └── utils/               # Availability/date rules, search, validation, safe redirects
 └── tests/
     ├── unit/                # Node unit tests
@@ -190,18 +200,17 @@ ATHAR/
 
 ## Data and Storage
 
-Initiative registrations, selected language/theme, and recent chat display history are stored in the browser's Local Storage under these keys:
+Selected language/theme and recent chat display history are stored in the browser's Local Storage under these keys:
 
 | Key | Contents |
 | --- | --- |
-| `athar_initiative_registrations` | Who joined which initiative, and when |
 | `athar.language` | The chosen language (`en` or `ar`) |
 | `athar.theme` | The chosen theme (`light` or `dark`) |
 | `athar.chatbot.messages` | Recent assistant conversation shown in this browser |
 
-Volunteer accounts are stored in PostgreSQL table `athar_users`; passwords use server-side scrypt hashes and login sessions use signed `HttpOnly` cookies. The table is initialized on the first account request. Saved admin-managed chatbot replies are stored in `athar_chatbot_responses`; database access and session signing use server-only environment variables.
+Volunteer accounts are stored in PostgreSQL table `athar_users`; passwords use server-side scrypt hashes and login sessions use signed `HttpOnly` cookies. Initiative joins are stored in `athar_initiative_registrations`, with capacity checks performed in a database transaction. These tables are initialized automatically. Saved admin-managed chatbot replies are stored in `athar_chatbot_responses`; database access and session signing use server-only environment variables.
 
-Initiative registrations and preferences remain browser-local demo data. If browser storage is unavailable, the app keeps working in memory for the current visit.
+Language and theme preferences remain browser-local. If browser storage is unavailable, the app keeps working in memory for the current visit.
 
 ### Sample initiatives and dates
 
@@ -230,8 +239,6 @@ Any other static host works too, as long as unknown paths fall back to `index.ht
 
 ## Known Limitations
 
-- **Initiative registrations are local demo data.** Volunteer accounts and login sessions are server-managed, but initiative joins are not yet synchronized between browsers or devices.
-- **Capacity counts initiative registrations in the same browser only**, because joins are not yet stored on the server.
 - **Dates follow the device.** "Today" is the date on the volunteer's device, in its time zone, so a wrong device clock or time zone changes which initiatives are ended. A page left open past midnight updates its status on the next action or reload.
 - **Sample dates move with today** (see above), so an initiative someone joined shows a later date on a later day.
 - **The Ramadan date uses the Umm al-Qura calendar**, which can differ by a day from the start of Ramadan announced in Egypt.

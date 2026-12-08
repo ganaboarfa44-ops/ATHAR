@@ -3,6 +3,7 @@ import { Pool } from 'pg'
 let pool
 let schemaReady
 let usersSchemaReady
+let registrationsSchemaReady
 
 export function createDatabasePoolConfig(connectionString, env = process.env) {
   const url = new URL(connectionString)
@@ -95,5 +96,28 @@ export async function getUserPool() {
     })
   }
   await usersSchemaReady
+  return database
+}
+
+export async function getRegistrationPool() {
+  const database = await getUserPool()
+  if (!registrationsSchemaReady) {
+    registrationsSchemaReady = database.query(`
+      CREATE TABLE IF NOT EXISTS athar_initiative_registrations (
+        id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+        user_id uuid NOT NULL REFERENCES athar_users(id) ON DELETE CASCADE,
+        initiative_id varchar(64) NOT NULL,
+        joined_at timestamptz NOT NULL DEFAULT now(),
+        UNIQUE (user_id, initiative_id)
+      )
+    `).then(() => database.query(`
+      CREATE INDEX IF NOT EXISTS athar_initiative_registrations_initiative_id_idx
+      ON athar_initiative_registrations (initiative_id)
+    `)).catch((error) => {
+      registrationsSchemaReady = undefined
+      throw error
+    })
+  }
+  await registrationsSchemaReady
   return database
 }

@@ -35,36 +35,61 @@ export default function JoinPanel({ initiative, availability }) {
   const { user, getRegistration, joinInitiative, cancelRegistration } = useAuth()
   const notify = useNotice()
   const [confirmOpen, setConfirmOpen] = useState(false)
+  const [joining, setJoining] = useState(false)
+  const [cancelling, setCancelling] = useState(false)
   const [statusRef, focusStatus] = useFocusAfterRender()
 
   const registration = user ? getRegistration(initiative.id) : null
   const returnTo = `${initiativePath(initiative.id)}#${JOIN_ANCHOR}`
 
-  const handleJoin = () => {
-    const result = joinInitiative(initiative.id)
-    if (result.ok) {
-      notify('notices.joined', { tone: 'success', params: { title: initiative.title } })
-    } else if (result.error === 'alreadyJoined') {
-      notify('notices.alreadyJoined', { tone: 'info' })
-    } else if (result.error === 'full') {
-      notify('notices.joinFull', { tone: 'error', params: { title: initiative.title } })
-    } else if (result.error === 'ended') {
-      notify('notices.joinEnded', { tone: 'error', params: { title: initiative.title } })
-    } else if (result.error === 'unscheduled') {
-      notify('notices.joinUnscheduled', { tone: 'error', params: { title: initiative.title } })
-    } else if (result.error === 'notLoggedIn') {
-      notify('notices.sessionEnded', { tone: 'error' })
-    } else {
+  const handleJoin = async () => {
+    if (joining) return
+    setJoining(true)
+    try {
+      const result = await joinInitiative(initiative.id)
+      if (result.ok) {
+        notify('notices.joined', { tone: 'success', params: { title: initiative.title } })
+      } else if (result.error === 'alreadyJoined') {
+        notify('notices.alreadyJoined', { tone: 'info' })
+      } else if (result.error === 'full') {
+        notify('notices.joinFull', { tone: 'error', params: { title: initiative.title } })
+      } else if (result.error === 'ended') {
+        notify('notices.joinEnded', { tone: 'error', params: { title: initiative.title } })
+      } else if (result.error === 'unscheduled') {
+        notify('notices.joinUnscheduled', { tone: 'error', params: { title: initiative.title } })
+      } else if (result.error === 'notLoggedIn') {
+        notify('notices.sessionEnded', { tone: 'error' })
+      } else {
+        notify('notices.joinFailed', { tone: 'error' })
+      }
+    } catch (error) {
+      console.error('Could not join initiative', error.code ?? error.message)
       notify('notices.joinFailed', { tone: 'error' })
+    } finally {
+      setJoining(false)
+      focusStatus()
     }
-    focusStatus()
   }
 
-  const handleCancel = () => {
+  const handleCancel = async () => {
     setConfirmOpen(false)
-    const result = cancelRegistration(initiative.id)
-    if (result.ok) notify('notices.cancelled', { tone: 'success', params: { title: initiative.title } })
-    focusStatus()
+    setCancelling(true)
+    try {
+      const result = await cancelRegistration(initiative.id)
+      if (result.ok) {
+        notify('notices.cancelled', { tone: 'success', params: { title: initiative.title } })
+      } else if (result.error === 'notLoggedIn') {
+        notify('notices.sessionEnded', { tone: 'error' })
+      } else {
+        notify('notices.cancelFailed', { tone: 'error' })
+      }
+    } catch (error) {
+      console.error('Could not cancel initiative registration', error.code ?? error.message)
+      notify('notices.cancelFailed', { tone: 'error' })
+    } finally {
+      setCancelling(false)
+      focusStatus()
+    }
   }
 
   const closed = !registration && !availability.canJoin
@@ -117,7 +142,7 @@ export default function JoinPanel({ initiative, availability }) {
         </h2>
         <p>{t('join.text', { name: user.name })}</p>
         <div className="join__actions">
-          <button type="button" className="btn btn--accent" onClick={handleJoin}>
+          <button type="button" className="btn btn--accent" onClick={handleJoin} disabled={joining}>
             <Icon name="plus" size={18} />
             {t('join.button')}
           </button>
@@ -142,7 +167,12 @@ export default function JoinPanel({ initiative, availability }) {
             {t('join.viewMine')}
             <Icon name="arrow" size={18} flip />
           </Link>
-          <button type="button" className="btn btn--light-outline" onClick={() => setConfirmOpen(true)}>
+          <button
+            type="button"
+            className="btn btn--light-outline"
+            onClick={() => setConfirmOpen(true)}
+            disabled={cancelling}
+          >
             {t('join.cancel')}
           </button>
         </div>

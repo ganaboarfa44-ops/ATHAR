@@ -9,6 +9,7 @@ import authLoginHandler from './api/auth/login.js'
 import authLogoutHandler from './api/auth/logout.js'
 import authRegisterHandler from './api/auth/register.js'
 import authSessionHandler from './api/auth/session.js'
+import registrationsHandler from './api/registrations.js'
 import paymobCheckoutHandler from './api/paymob/checkout.js'
 import paymobVerifyHandler from './api/paymob/verify.js'
 
@@ -37,6 +38,7 @@ export default defineConfig(({ mode }) => {
             if (handler) return handler(req, res)
             return next()
           })
+          server.middlewares.use('/api/registrations', registrationsHandler)
           server.middlewares.use('/api/admin', (req, res, next) => {
             const route = new URL(req.url, 'http://localhost').pathname
             const handlers = {

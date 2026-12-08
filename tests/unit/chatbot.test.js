@@ -128,7 +128,7 @@ describe('saved chatbot responses', () => {
     assert.equal(res.statusCode, 200)
     assert.equal(res.body.source, 'groq')
     assert.equal(requestBody.model, 'openai/gpt-oss-20b')
-    assert.match(requestBody.messages[0].content, /initiative joins are local-browser demo data/)
+    assert.match(requestBody.messages[0].content, /Initiative registrations are stored server-side/)
     assert.match(requestBody.messages[0].content, /six-member team as part of the Digital Egypt Pioneers Initiative/)
     assert.match(requestBody.messages[0].content, /ATHAR connects volunteers to causes/)
   })

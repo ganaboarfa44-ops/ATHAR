@@ -7,8 +7,7 @@ import {
 } from '../services/authService.js'
 import {
   addRegistration,
-  getRegistrationCounts,
-  getUserRegistrations,
+  getRegistrationState,
   removeRegistration,
 } from '../services/registrationService.js'
 import { STORAGE_KEYS, writeJSON } from '../services/storage.js'
@@ -18,32 +17,50 @@ import { AuthContext } from './AuthContext.js'
 const WATCHED_KEYS = new Set(Object.values(STORAGE_KEYS))
 
 /**
- * Combine the server-authenticated user with this browser's initiative registrations.
+ * Combine the server-authenticated user with database-backed registrations.
  */
-function readSnapshot(user, authStatus = 'ready', authError = null) {
+async function readSnapshot(user, authStatus = 'ready', authError = null) {
+  let registrationState = { registrations: [], counts: {} }
+  let registrationError = null
+  try {
+    registrationState = await getRegistrationState()
+  } catch (error) {
+    console.error('Could not load initiative registrations', error.code ?? error.message)
+    registrationError = error
+  }
   return {
     user,
-    registrations: user ? getUserRegistrations(user.id) : [],
-    registrationCounts: getRegistrationCounts(),
+    registrations: user
+      ? registrationState.registrations.filter((entry) => entry.userId === user.id)
+      : [],
+    registrationCounts: registrationState.counts,
+    registrationError,
     authStatus,
     authError,
   }
 }
 
 /**
- * User accounts and sessions are managed by the server; initiative joins remain browser-local.
+ * User accounts, sessions, and initiative joins are managed by the server.
  */
 export function AuthProvider({ children }) {
-  const [snapshot, setSnapshot] = useState(() => readSnapshot(null, 'loading'))
-  const { user, registrations, registrationCounts, authStatus, authError } = snapshot
+  const [snapshot, setSnapshot] = useState(() => ({
+    user: null,
+    registrations: [],
+    registrationCounts: {},
+    registrationError: null,
+    authStatus: 'loading',
+    authError: null,
+  }))
+  const { user, registrations, registrationCounts, registrationError, authStatus, authError } = snapshot
 
   const refresh = useCallback(async () => {
     try {
       const currentUser = await getCurrentUser()
-      setSnapshot(readSnapshot(currentUser))
+      setSnapshot(await readSnapshot(currentUser))
     } catch (error) {
       console.error('Could not restore the account session', error.code ?? error.message)
-      setSnapshot(readSnapshot(null, 'error', error))
+      setSnapshot(await readSnapshot(null, 'error', error))
     }
   }, [])
 
@@ -56,13 +73,16 @@ export function AuthProvider({ children }) {
     window.addEventListener('storage', onStorage)
 
     getCurrentUser()
-      .then((currentUser) => {
-        if (active) setSnapshot(readSnapshot(currentUser))
+      .then(async (currentUser) => {
+        const nextSnapshot = await readSnapshot(currentUser)
+        if (active) setSnapshot(nextSnapshot)
       })
       .catch((error) => {
         if (!active) return
         console.error('Could not restore the account session', error.code ?? error.message)
-        setSnapshot(readSnapshot(null, 'error', error))
+        void readSnapshot(null, 'error', error).then((nextSnapshot) => {
+          if (active) setSnapshot(nextSnapshot)
+        })
       })
 
     return () => {
@@ -75,7 +95,7 @@ export function AuthProvider({ children }) {
     async (values) => {
       const result = await registerUser(values)
       if (result.ok) {
-        setSnapshot(readSnapshot(result.user))
+        setSnapshot(await readSnapshot(result.user))
         writeJSON(STORAGE_KEYS.authVersion, Date.now())
       }
       return result
@@ -87,7 +107,7 @@ export function AuthProvider({ children }) {
     async (email, password) => {
       const result = await authenticate(email, password)
       if (result.ok) {
-        setSnapshot(readSnapshot(result.user))
+        setSnapshot(await readSnapshot(result.user))
         writeJSON(STORAGE_KEYS.authVersion, Date.now())
       }
       return result
@@ -98,7 +118,13 @@ export function AuthProvider({ children }) {
   /** Ends the server session only; accounts and initiative registrations stay saved. */
   const logout = useCallback(async () => {
     await endSession()
-    setSnapshot(readSnapshot(null))
+    setSnapshot((current) => ({
+      ...current,
+      user: null,
+      registrations: [],
+      authStatus: 'ready',
+      authError: null,
+    }))
     writeJSON(STORAGE_KEYS.authVersion, Date.now())
   }, [])
 
@@ -114,34 +140,41 @@ export function AuthProvider({ children }) {
   )
 
   const joinInitiative = useCallback(
-    (initiativeId) => {
+    async (initiativeId) => {
       if (!user) {
         void refresh()
         return { ok: false, error: 'notLoggedIn' }
       }
-      const result = addRegistration(user.id, initiativeId)
-      setSnapshot((current) => ({
-        ...current,
-        registrations: getUserRegistrations(user.id),
-        registrationCounts: getRegistrationCounts(),
-      }))
+      const result = await addRegistration(initiativeId)
+      if (result.ok) {
+        setSnapshot((current) => ({
+          ...current,
+          registrations: [...current.registrations, result.registration],
+          registrationCounts: { ...current.registrationCounts, ...result.counts },
+        }))
+        writeJSON(STORAGE_KEYS.authVersion, Date.now())
+      }
       return result
     },
     [user, refresh],
   )
 
   const cancelRegistration = useCallback(
-    (initiativeId) => {
+    async (initiativeId) => {
       if (!user) {
         void refresh()
         return { ok: false, error: 'notLoggedIn' }
       }
-      const result = removeRegistration(user.id, initiativeId)
-      setSnapshot((current) => ({
-        ...current,
-        registrations: getUserRegistrations(user.id),
-        registrationCounts: getRegistrationCounts(),
-      }))
+      const result = await removeRegistration(initiativeId)
+      if (result.ok) {
+        setSnapshot((current) => ({
+          ...current,
+          registrations: current.registrations.filter((entry) => entry.initiativeId !== initiativeId),
+          registrationCounts: result.counts,
+          registrationError: null,
+        }))
+        writeJSON(STORAGE_KEYS.authVersion, Date.now())
+      }
       return result
     },
     [user, refresh],
@@ -155,6 +188,7 @@ export function AuthProvider({ children }) {
       authError,
       refreshAuth: refresh,
       registrations,
+      registrationError,
       register,
       login,
       logout,
@@ -163,7 +197,7 @@ export function AuthProvider({ children }) {
       joinInitiative,
       cancelRegistration,
     }),
-    [user, authStatus, authError, refresh, registrations, register, login, logout, getRegistration, getAvailability, joinInitiative, cancelRegistration],
+    [user, authStatus, authError, refresh, registrations, registrationError, register, login, logout, getRegistration, getAvailability, joinInitiative, cancelRegistration],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

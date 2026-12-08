@@ -1,5 +1,6 @@
 import { getUserPool } from '../_lib/db.js'
 import { hasSameOrigin, readJsonBody, sendJson } from '../_lib/http.js'
+import { scheduleEmail, sendWelcomeEmail } from '../_lib/email.js'
 import { hashPassword } from '../_lib/passwords.js'
 import { createUserSessionCookie, isUserSessionConfigured } from '../_lib/userSessions.js'
 
@@ -40,6 +41,8 @@ export function createRegisterHandler({
   hashPassword: hashPasswordImpl = hashPassword,
   createCookie = createUserSessionCookie,
   isConfigured = isUserSessionConfigured,
+  sendEmail: sendEmailImpl = sendWelcomeEmail,
+  schedule: scheduleImpl = scheduleEmail,
 } = {}) {
   return async function registerHandler(req, res) {
     if (req.method !== 'POST') {
@@ -69,6 +72,14 @@ export function createRegisterHandler({
       const user = result.rows[0]
       const cookie = createCookie(req, user.id)
       if (!cookie) return sendJson(res, 503, { error: 'AUTH_NOT_CONFIGURED' })
+      try {
+        scheduleImpl(
+          () => sendEmailImpl({ to: user.email, name: user.name }),
+          'welcome',
+        )
+      } catch (emailError) {
+        console.error('Could not schedule welcome email', emailError.code ?? emailError.name)
+      }
       return sendJson(res, 201, { user }, { 'Set-Cookie': cookie })
     } catch (error) {
       if (error.code === '23505') return sendJson(res, 409, { error: 'EMAIL_TAKEN' })

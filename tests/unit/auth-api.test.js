@@ -3,6 +3,7 @@ import { afterEach, describe, test } from 'node:test'
 import { createLoginHandler } from '../../api/auth/login.js'
 import { createRegisterHandler } from '../../api/auth/register.js'
 import { createSessionHandler } from '../../api/auth/session.js'
+import { scheduleEmail } from '../../api/_lib/email.js'
 import { hashPassword, verifyPassword } from '../../api/_lib/passwords.js'
 import {
   createUserSessionCookie,
@@ -39,6 +40,8 @@ function sameOriginRequest(method, body) {
 describe('volunteer account API', () => {
   test('registers normalized account data with only a password hash in SQL', async () => {
     let query
+    let scheduledEmail
+    const sentEmails = []
     const handler = createRegisterHandler({
       getPool: async () => ({
         query: async (...args) => {
@@ -56,6 +59,8 @@ describe('volunteer account API', () => {
       hashPassword: async () => 'scrypt$test-salt$test-hash',
       createCookie: () => 'athar_user_session=test; HttpOnly',
       isConfigured: () => true,
+      schedule: (task, label) => { scheduledEmail = { task, label } },
+      sendEmail: async (message) => { sentEmails.push(message) },
     })
     const res = responseRecorder()
     await handler(sameOriginRequest('POST', {
@@ -76,6 +81,10 @@ describe('volunteer account API', () => {
       created_at: '2026-12-03T00:00:00.000Z',
     })
     assert.match(res.headers['Set-Cookie'], /HttpOnly/)
+    assert.equal(scheduledEmail.label, 'welcome')
+    assert.deepEqual(sentEmails, [])
+    await scheduledEmail.task()
+    assert.deepEqual(sentEmails, [{ to: 'jane@example.com', name: 'Jane Doe' }])
   })
 
   test('rejects duplicate email and invalid registration data', async () => {
@@ -93,6 +102,7 @@ describe('volunteer account API', () => {
       createCookie: () => 'cookie',
       isConfigured: () => true,
     })
+
     const duplicate = responseRecorder()
     await handler(sameOriginRequest('POST', {
       name: 'Jane Doe',
@@ -112,6 +122,45 @@ describe('volunteer account API', () => {
     }), invalid)
     assert.equal(invalid.statusCode, 400)
     assert.equal(databaseCalled, false)
+  })
+
+  test('keeps account creation successful when welcome email delivery fails', async () => {
+    const handler = createRegisterHandler({
+      getPool: async () => ({
+        query: async () => ({
+          rows: [{
+            id: '550e8400-e29b-41d4-a716-446655440000',
+            name: 'Jane Doe',
+            email: 'jane@example.com',
+            created_at: '2026-12-03T00:00:00.000Z',
+          }],
+        }),
+      }),
+      hashPassword: async () => 'password-hash',
+      createCookie: () => 'cookie',
+      isConfigured: () => true,
+      schedule: scheduleEmail,
+      sendEmail: async () => {
+        const error = new Error('SMTP unavailable')
+        error.code = 'SMTP_UNAVAILABLE'
+        throw error
+      },
+    })
+    const originalConsoleError = console.error
+    console.error = () => {}
+    try {
+      const res = responseRecorder()
+      await handler(sameOriginRequest('POST', {
+        name: 'Jane Doe',
+        email: 'jane@example.com',
+        password: 'a-private-password',
+      }), res)
+      await new Promise((resolve) => setImmediate(resolve))
+      assert.equal(res.statusCode, 201)
+      assert.equal(res.body.user.email, 'jane@example.com')
+    } finally {
+      console.error = originalConsoleError
+    }
   })
 
   test('logs in against stored hashes and never returns the hash', async () => {
