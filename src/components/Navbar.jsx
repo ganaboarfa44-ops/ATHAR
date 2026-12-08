@@ -6,6 +6,7 @@ import ThemeToggle from './ThemeToggle.jsx'
 import Logo from './Logo.jsx'
 import { useAuth } from '../auth/useAuth.js'
 import {
+  ACCOUNT_LINK,
   LOGIN_PATH,
   MEMBER_LINK,
   NAV_LINKS,
@@ -77,7 +78,7 @@ export default function Navbar() {
     }
   }
 
-  const links = user ? [...NAV_LINKS, MEMBER_LINK] : NAV_LINKS
+  const links = user ? [...NAV_LINKS, MEMBER_LINK, ACCOUNT_LINK] : NAV_LINKS
 
   return (
     <header className={`site-header ${scrolled ? 'is-scrolled' : ''} ${menuOpen ? 'is-open' : ''}`}>

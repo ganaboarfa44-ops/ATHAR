@@ -6,6 +6,7 @@ export const EXPLORE_PATH = '/initiatives'
 export const LOGIN_PATH = '/login'
 export const REGISTER_PATH = '/register'
 export const MY_INITIATIVES_PATH = '/my-initiatives'
+export const ACCOUNT_PATH = '/account'
 export const DONATE_PATH = '/donate'
 export const ABOUT_PATH = '/about'
 
@@ -23,8 +24,14 @@ export const MEMBER_LINK = {
   match: (pathname) => pathname === MY_INITIATIVES_PATH,
 }
 
+export const ACCOUNT_LINK = {
+  key: 'account',
+  to: ACCOUNT_PATH,
+  match: (pathname) => pathname === ACCOUNT_PATH,
+}
+
 /** Pages that need an active session (visitors are sent to Login first). */
-export const PROTECTED_PATHS = [MY_INITIATIVES_PATH]
+export const PROTECTED_PATHS = [MY_INITIATIVES_PATH, ACCOUNT_PATH]
 
 export const initiativePath = (id) => `/initiatives/${encodeURIComponent(id)}`
 

@@ -1,31 +1,20 @@
 import { getUserPool } from '../_lib/db.js'
 import { hasSameOrigin, readJsonBody, sendJson } from '../_lib/http.js'
 import { scheduleEmail, sendWelcomeEmail } from '../_lib/email.js'
+import { normalizeAccountDetails } from '../_lib/accountValidation.js'
 import { hashPassword } from '../_lib/passwords.js'
 import { createUserSessionCookie, isUserSessionConfigured } from '../_lib/userSessions.js'
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)*\.[A-Za-z]{2,}$/
-
 function validPayload(body) {
+  const accountDetails = normalizeAccountDetails(body)
   if (
-    !body ||
-    typeof body.name !== 'string' ||
-    typeof body.email !== 'string' ||
-    typeof body.password !== 'string'
-  ) return null
-
-  const name = body.name.trim().replace(/\s+/g, ' ')
-  const email = body.email.trim().toLowerCase()
-  if (
-    name.length < 2 ||
-    name.length > 60 ||
-    email.length > 254 ||
-    !EMAIL_PATTERN.test(email) ||
+    !accountDetails ||
+    typeof body.password !== 'string' ||
     body.password.length < 8 ||
     body.password.length > 128
   ) return null
 
-  return { name, email, password: body.password }
+  return { ...accountDetails, password: body.password }
 }
 
 function storageFailure(error, res) {

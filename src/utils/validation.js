@@ -18,12 +18,33 @@ function validateEmail(email) {
   return null
 }
 
+function validateName(name) {
+  const trimmedName = name.trim()
+  if (!trimmedName) return { key: 'auth.errors.nameRequired' }
+  if (trimmedName.length < NAME_MIN) {
+    return { key: 'auth.errors.nameShort', params: { count: NAME_MIN } }
+  }
+  if (trimmedName.length > NAME_MAX) {
+    return { key: 'auth.errors.nameLong', params: { count: NAME_MAX } }
+  }
+  return null
+}
+
+export function validateProfile({ name, email }) {
+  const errors = {}
+  const nameError = validateName(name)
+  if (nameError) errors.name = nameError
+
+  const emailError = validateEmail(email)
+  if (emailError) errors.email = emailError
+
+  return errors
+}
+
 export function validateRegister({ name, email, password, confirmPassword }) {
   const errors = {}
-  const trimmedName = name.trim()
-  if (!trimmedName) errors.name = { key: 'auth.errors.nameRequired' }
-  else if (trimmedName.length < NAME_MIN) errors.name = { key: 'auth.errors.nameShort', params: { count: NAME_MIN } }
-  else if (trimmedName.length > NAME_MAX) errors.name = { key: 'auth.errors.nameLong', params: { count: NAME_MAX } }
+  const nameError = validateName(name)
+  if (nameError) errors.name = nameError
 
   const emailError = validateEmail(email)
   if (emailError) errors.email = emailError

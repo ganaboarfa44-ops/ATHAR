@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { afterEach, describe, test } from 'node:test'
 import { createLoginHandler } from '../../api/auth/login.js'
+import { createProfileHandler } from '../../api/auth/profile.js'
 import { createRegisterHandler } from '../../api/auth/register.js'
 import { createSessionHandler } from '../../api/auth/session.js'
 import { scheduleEmail } from '../../api/_lib/email.js'
@@ -161,6 +162,86 @@ describe('volunteer account API', () => {
     } finally {
       console.error = originalConsoleError
     }
+  })
+
+  test('updates only the authenticated account name and email', async () => {
+    let query
+    const handler = createProfileHandler({
+      getPool: async () => ({
+        query: async (...args) => {
+          query = args
+          return {
+            rows: [{
+              id: '550e8400-e29b-41d4-a716-446655440000',
+              name: 'Jane Doe',
+              email: 'jane@example.com',
+              created_at: '2026-12-03T00:00:00.000Z',
+            }],
+          }
+        },
+      }),
+      getSessionId: () => '550e8400-e29b-41d4-a716-446655440000',
+    })
+    const res = responseRecorder()
+    await handler(sameOriginRequest('PATCH', {
+      name: '  Jane   Doe ',
+      email: ' JANE@Example.com ',
+    }), res)
+
+    assert.equal(res.statusCode, 200)
+    assert.match(query[0], /UPDATE athar_users/)
+    assert.deepEqual(query[1], [
+      'Jane Doe',
+      'jane@example.com',
+      '550e8400-e29b-41d4-a716-446655440000',
+    ])
+    assert.equal(res.body.user.email, 'jane@example.com')
+  })
+
+  test('rejects invalid profile data, unauthenticated updates and duplicate email', async () => {
+    let databaseCalled = false
+    const getPool = async () => {
+      databaseCalled = true
+      return {
+        query: async () => {
+          const error = new Error('duplicate')
+          error.code = '23505'
+          throw error
+        },
+      }
+    }
+    const authenticated = createProfileHandler({
+      getPool,
+      getSessionId: () => '550e8400-e29b-41d4-a716-446655440000',
+    })
+    const invalid = responseRecorder()
+    await authenticated(sameOriginRequest('PATCH', {
+      name: 'J',
+      email: 'not-an-email',
+    }), invalid)
+    assert.equal(invalid.statusCode, 400)
+    assert.equal(databaseCalled, false)
+
+    const unauthenticated = createProfileHandler({
+      getPool,
+      getSessionId: () => null,
+    })
+    const unauthorized = responseRecorder()
+    await unauthenticated(sameOriginRequest('PATCH', {
+      name: 'Jane Doe',
+      email: 'jane@example.com',
+    }), unauthorized)
+    assert.equal(unauthorized.statusCode, 401)
+    assert.equal(databaseCalled, false)
+
+    const duplicate = responseRecorder()
+    await authenticated(sameOriginRequest('PATCH', {
+      name: 'Jane Doe',
+      email: 'taken@example.com',
+    }), duplicate)
+    assert.equal(duplicate.statusCode, 409)
+    assert.equal(duplicate.body.error, 'EMAIL_TAKEN')
+    assert.equal(databaseCalled, true)
   })
 
   test('logs in against stored hashes and never returns the hash', async () => {

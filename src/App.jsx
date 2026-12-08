@@ -7,7 +7,7 @@ import ErrorFallback from './components/ErrorFallback.jsx'
 import Footer from './components/Footer.jsx'
 import Navbar from './components/Navbar.jsx'
 import AdminPage from './pages/AdminPage.jsx'
-import { LOGIN_PATH, withRedirect } from './data/navigation.js'
+import { ACCOUNT_PATH, LOGIN_PATH, withRedirect } from './data/navigation.js'
 import { LanguageProvider } from './i18n/LanguageProvider.jsx'
 import { useLanguage } from './i18n/useLanguage.js'
 import { NoticeProvider } from './notice/NoticeProvider.jsx'
@@ -24,6 +24,7 @@ import RegisterPage from './pages/RegisterPage.jsx'
 import DonatePage from './pages/DonatePage.jsx'
 import DonationResultPage from './pages/DonationResultPage.jsx'
 import AboutPage from './pages/AboutPage.jsx'
+import AccountPage from './pages/AccountPage.jsx'
 import { matchPath } from './router/matchPath.js'
 import { RouterProvider } from './router/RouterProvider.jsx'
 import { useRouter } from './router/useRouter.js'
@@ -40,6 +41,7 @@ const ROUTES = [
   { path: '/donation-result', Page: DonationResultPage },
   { path: '/about', Page: AboutPage },
   { path: '/my-initiatives', Page: MyInitiativesPage, requiresAuth: true },
+  { path: ACCOUNT_PATH, Page: AccountPage, requiresAuth: true },
   { path: '/admin', Page: AdminPage },
 ]
 

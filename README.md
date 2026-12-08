@@ -27,6 +27,7 @@ ATHAR is a graduation project developed as part of the Digital Egypt Pioneers In
 - **Register** (`/register`): full name (at least 2 characters), email, password (at least 8 characters) and confirmation, with inline validation and duplicate-email detection (case- and space-insensitive). Accounts are saved in PostgreSQL and passwords are stored as scrypt hashes.
 - A welcome email is queued after successful registration. Gmail delivery failures are logged but do not undo or delay account creation.
 - **Log in** (`/login`) and **log out**. Logging out ends the session only; accounts and registrations stay saved.
+- **Account** (`/account`): logged-in volunteers can update their full name and email address.
 - After logging in or registering, visitors return to the page they came from (for example the initiative they wanted to join).
 - Server-managed `HttpOnly` sessions survive page refresh and stay in sync across open tabs. Account data is available across browsers and devices using the same deployment.
 
@@ -188,7 +189,7 @@ ATHAR/
 │   ├── hooks/               # usePageTitle, useFocusAfterRender
 │   ├── i18n/                # English/Arabic translations and language provider
 │   ├── notice/              # Toast notifications
-│   ├── pages/               # Home, About, Explore, Initiative Details, Donations, Admin, Login, Register, My Initiatives, Not Found
+│   ├── pages/               # Home, About, Explore, Initiative Details, Donations, Admin, Login, Register, Account, My Initiatives, Not Found
 │   ├── router/              # Client-side router and Link
 │   ├── services/            # Account and registration API clients; local preferences
 │   └── utils/               # Availability/date rules, search, validation, safe redirects

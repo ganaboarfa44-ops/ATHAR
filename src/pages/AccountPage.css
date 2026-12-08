@@ -1,0 +1,117 @@
+.account-page {
+  padding-block: clamp(1.5rem, 4vw, 2.5rem) clamp(4rem, 8vw, 6rem);
+  background:
+    radial-gradient(circle at 100% 0%, rgb(43 140 126 / 0.1), transparent 42%),
+    var(--surface-soft);
+}
+
+.account-card {
+  max-width: 760px;
+  margin-inline: auto;
+  padding: clamp(1.25rem, 4vw, 2.5rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.account-card__profile {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.account-card__avatar {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 3.75rem;
+  height: 3.75rem;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--teal-50);
+  color: var(--green-text);
+}
+
+.account-card__identity {
+  min-width: 0;
+}
+
+.account-card__identity h2 {
+  margin: 0.15rem 0;
+  color: var(--heading);
+  font-size: 1.2rem;
+  overflow-wrap: anywhere;
+}
+
+.account-card__identity > p:last-child {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.account-card__label {
+  color: var(--green-text);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.account-card__divider {
+  height: 1px;
+  margin-block: 1.5rem;
+  background: var(--line);
+}
+
+.account-card__section-heading {
+  margin-bottom: 1.25rem;
+}
+
+.account-card__section-heading h3 {
+  margin-bottom: 0.35rem;
+  color: var(--heading);
+  font-size: 1.1rem;
+}
+
+.account-card__section-heading p {
+  color: var(--muted);
+}
+
+.account-card__form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.account-card__error {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid #efc4bf;
+  border-radius: 14px;
+  background: #fbeceb;
+  color: #8a3128;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.account-card__error .icon {
+  flex: 0 0 auto;
+  margin-top: 0.15rem;
+}
+
+.account-card__actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0.25rem;
+}
+
+@media (max-width: 480px) {
+  .account-card__profile {
+    align-items: flex-start;
+  }
+
+  .account-card__actions .btn {
+    width: 100%;
+  }
+}

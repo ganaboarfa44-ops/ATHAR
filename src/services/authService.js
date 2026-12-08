@@ -31,6 +31,18 @@ export async function authenticate(email, password) {
   return { ok: true, user: result.user }
 }
 
+export async function updateUserProfile({ name, email }) {
+  const { response, result } = await request('/api/auth/profile', {
+    method: 'PATCH',
+    body: { name, email },
+  })
+  if (response.status === 409 && result.error === 'EMAIL_TAKEN') {
+    return { ok: false, error: 'emailTaken' }
+  }
+  if (!response.ok) throw new Error(result.error || 'ACCOUNT_PROFILE_UPDATE_FAILED')
+  return { ok: true, user: result.user }
+}
+
 export async function endSession() {
   const { response, result } = await request('/api/auth/logout', { method: 'POST', body: {} })
   if (!response.ok) throw new Error(result.error || 'ACCOUNT_LOGOUT_FAILED')

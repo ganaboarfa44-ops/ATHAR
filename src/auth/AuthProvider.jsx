@@ -4,6 +4,7 @@ import {
   endSession,
   getCurrentUser,
   registerUser,
+  updateUserProfile,
 } from '../services/authService.js'
 import {
   addRegistration,
@@ -115,6 +116,15 @@ export function AuthProvider({ children }) {
     [],
   )
 
+  const updateProfile = useCallback(async (values) => {
+    const result = await updateUserProfile(values)
+    if (result.ok) {
+      setSnapshot((current) => ({ ...current, user: result.user }))
+      writeJSON(STORAGE_KEYS.authVersion, Date.now())
+    }
+    return result
+  }, [])
+
   /** Ends the server session only; accounts and initiative registrations stay saved. */
   const logout = useCallback(async () => {
     await endSession()
@@ -191,13 +201,14 @@ export function AuthProvider({ children }) {
       registrationError,
       register,
       login,
+      updateProfile,
       logout,
       getRegistration,
       getAvailability,
       joinInitiative,
       cancelRegistration,
     }),
-    [user, authStatus, authError, refresh, registrations, registrationError, register, login, logout, getRegistration, getAvailability, joinInitiative, cancelRegistration],
+    [user, authStatus, authError, refresh, registrations, registrationError, register, login, updateProfile, logout, getRegistration, getAvailability, joinInitiative, cancelRegistration],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
