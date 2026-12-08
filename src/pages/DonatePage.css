@@ -22,14 +22,6 @@
   box-shadow: var(--shadow);
 }
 
-.donation-card__test-note {
-  padding: 0.8rem 1rem;
-  border-radius: var(--radius-sm);
-  background: var(--teal-50);
-  color: var(--teal-text);
-  font-weight: 600;
-}
-
 .donation-card__error {
   color: #8a3128;
   font-weight: 600;

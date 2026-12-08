@@ -56,8 +56,6 @@ export default function DonatePage() {
       />
       <section className="container donation-page__content" aria-labelledby="donation-title">
         <form className="donation-card" onSubmit={submit} aria-busy={busy}>
-          <p className="donation-card__test-note" role="note">{t('donation.testNotice')}</p>
-
           <div className="form-field">
             <label className="form-field__label" htmlFor="donation-amount">{t('donation.amount')}</label>
             <input

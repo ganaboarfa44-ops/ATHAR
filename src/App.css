@@ -271,7 +271,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1.5rem;
+  gap: clamp(0.75rem, 1.5vw, 1.25rem);
+  max-width: 1320px;
   min-height: var(--header-h);
 }
 
@@ -283,26 +284,35 @@
 .nav__panel {
   display: flex;
   align-items: center;
-  gap: 2rem;
+  gap: clamp(0.75rem, 1.5vw, 1.5rem);
   flex: 1;
+  min-width: 0;
   justify-content: space-between;
 }
 
 .nav__links {
   display: flex;
   align-items: center;
-  gap: 0.25rem;
-  margin-inline: auto;
+  flex: 1 1 auto;
+  justify-content: center;
+  gap: 0.15rem;
+  min-width: 0;
+  margin: 0;
+}
+
+.nav__links > li {
+  flex: 0 0 auto;
 }
 
 .nav__link {
   position: relative;
   display: inline-block;
-  padding: 0.5rem 0.9rem;
+  padding: 0.5rem clamp(0.5rem, 0.7vw, 0.8rem);
   font-weight: 600;
   font-size: 0.95rem;
   color: var(--ink);
   border-radius: 999px;
+  white-space: nowrap;
   transition: color 0.2s var(--ease), background-color 0.2s var(--ease);
 }
 .nav__link::after {
@@ -326,7 +336,8 @@
 .nav__actions {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  flex: 0 0 auto;
+  gap: 0.45rem;
 }
 
 .nav__mobile-tools {
@@ -1601,12 +1612,14 @@
   max-width: 10rem;
   overflow: hidden;
   text-overflow: ellipsis;
+  direction: ltr;
+  text-align: left;
   white-space: nowrap;
 }
 .nav__actions .btn[aria-current='page'] {
   box-shadow: inset 0 0 0 2px var(--green-100);
 }
-@media (min-width: 960px) and (max-width: 1139.98px) {
+@media (min-width: 960px) and (max-width: 1279.98px) {
   /* Tight desktop widths: keep the avatar, hide the long name */
   .nav__user-name {
     position: absolute;
