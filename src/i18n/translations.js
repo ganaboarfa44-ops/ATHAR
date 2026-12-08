@@ -228,8 +228,6 @@ export const translations = {
     details: {
       breadcrumbLabel: 'Breadcrumb',
       back: 'Back to initiatives',
-      sampleNote:
-        'This is a sample initiative for demonstration. It is not an active volunteering opportunity.',
       about: 'About this initiative',
       overview: 'At a glance',
       duration: 'Duration',
@@ -621,7 +619,6 @@ export const translations = {
     details: {
       breadcrumbLabel: 'مسار التنقل',
       back: 'العودة إلى المبادرات',
-      sampleNote: 'هذه مبادرة تجريبية لأغراض العرض، وليست فرصة تطوع متاحة حاليًا.',
       about: 'عن المبادرة',
       overview: 'لمحة سريعة',
       duration: 'المدة',

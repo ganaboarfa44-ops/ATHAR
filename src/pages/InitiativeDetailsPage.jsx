@@ -75,11 +75,6 @@ export default function InitiativeDetailsPage({ params }) {
             </h1>
             <p className="details__lead">{pick(summary)}</p>
 
-            <p className="details__note">
-              <Icon name="info" size={16} />
-              {t('details.sampleNote')}
-            </p>
-
             <section className="details__section" aria-labelledby="details-about">
               <h2 id="details-about">{t('details.about')}</h2>
               <p>{pick(description)}</p>
