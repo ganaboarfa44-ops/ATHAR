@@ -7,7 +7,6 @@ import adminResponsesHandler from './api/admin/responses.js'
 import adminSessionHandler from './api/admin/session.js'
 import authLoginHandler from './api/auth/login.js'
 import authLogoutHandler from './api/auth/logout.js'
-import authProfileHandler from './api/auth/profile.js'
 import authRegisterHandler from './api/auth/register.js'
 import authSessionHandler from './api/auth/session.js'
 import registrationsHandler from './api/registrations.js'
@@ -34,7 +33,6 @@ export default defineConfig(({ mode }) => {
               '/register': authRegisterHandler,
               '/login': authLoginHandler,
               '/logout': authLogoutHandler,
-              '/profile': authProfileHandler,
             }
             const handler = handlers[route]
             if (handler) return handler(req, res)

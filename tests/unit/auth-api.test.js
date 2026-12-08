@@ -1,9 +1,8 @@
 import assert from 'node:assert/strict'
 import { afterEach, describe, test } from 'node:test'
 import { createLoginHandler } from '../../api/auth/login.js'
-import { createProfileHandler } from '../../api/auth/profile.js'
 import { createRegisterHandler } from '../../api/auth/register.js'
-import { createSessionHandler } from '../../api/auth/session.js'
+import { createProfileHandler, createSessionHandler } from '../../api/auth/session.js'
 import { scheduleEmail } from '../../api/_lib/email.js'
 import { hashPassword, verifyPassword } from '../../api/_lib/passwords.js'
 import {

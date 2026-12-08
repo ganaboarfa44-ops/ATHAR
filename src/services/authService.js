@@ -32,7 +32,7 @@ export async function authenticate(email, password) {
 }
 
 export async function updateUserProfile({ name, email }) {
-  const { response, result } = await request('/api/auth/profile', {
+  const { response, result } = await request('/api/auth/session', {
     method: 'PATCH',
     body: { name, email },
   })
