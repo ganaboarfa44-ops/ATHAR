@@ -138,12 +138,24 @@ describe('chat API setup errors', () => {
   test('reports a missing saved-response database instead of silently skipping saved answers', async () => {
     delete process.env.DATABASE_URL
     const res = responseRecorder()
-    await chatHandler({
-      method: 'POST',
-      body: { language: 'en', messages: [{ role: 'user', content: 'hello' }] },
-    }, res)
+    const loggedErrors = []
+    const originalConsoleError = console.error
+    console.error = (...args) => loggedErrors.push(args)
+    try {
+      await chatHandler({
+        method: 'POST',
+        body: { language: 'en', messages: [{ role: 'user', content: 'hello' }] },
+      }, res)
+    } finally {
+      console.error = originalConsoleError
+    }
+
     assert.equal(res.statusCode, 503)
-    assert.equal(res.body.error, 'FAQ_STORE_UNAVAILABLE')
+    assert.deepEqual(res.body, { error: 'FAQ_STORE_UNAVAILABLE' })
+    assert.deepEqual(loggedErrors[0][1], {
+      code: 'DATABASE_NOT_CONFIGURED',
+      message: 'Database is not configured',
+    })
   })
 })
 

@@ -53,7 +53,12 @@ export function createChatHandler({
   try {
     savedResponses = await loadResponses()
   } catch (error) {
-    console.error('Saved chat responses could not be loaded', error.code ?? error.name)
+    const code = String(error?.code ?? error?.name ?? 'UNKNOWN_ERROR')
+    const message = String(error?.message ?? 'Unknown database error')
+      .replace(/postgres(?:ql)?:\/\/\S+/gi, '[redacted connection string]')
+      .replace(/\s+/g, ' ')
+      .slice(0, 300)
+    console.error('Saved chat responses could not be loaded', { code, message })
     return sendJson(res, 503, { error: 'FAQ_STORE_UNAVAILABLE' })
   }
 
