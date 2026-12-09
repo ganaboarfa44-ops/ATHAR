@@ -1,3 +1,4 @@
+# Logs
 logs
 *.log
 npm-debug.log*
@@ -14,8 +15,10 @@ dist-ssr
 .env.*
 !.env.example
 
+# Browser test screenshots (node tests/e2e/run.js --screenshots)
 tests/e2e/screenshots
 
+# Editor directories and files
 .vscode/*
 !.vscode/extensions.json
 .idea

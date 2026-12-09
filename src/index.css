@@ -20,7 +20,7 @@
   --muted: #4c5f58;
   --line: #e3e1d8;
   --white: #ffffff;
-  --page-bg: #eff5f0;
+  --page-bg: var(--cream); /* light theme: cream (approved); dark theme overrides it */
   --surface: #ffffff;
   --surface-soft: #f8f7f2;
   --heading: var(--forest);

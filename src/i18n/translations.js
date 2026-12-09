@@ -99,6 +99,7 @@ export const translations = {
       switchToLightMode: 'Switch to light mode',
     },
     hero: {
+      eyebrow: 'Volunteer & Community Initiatives Platform',
       titleLead: 'Make a Difference.',
       titleAccent: 'Leave an ATHAR.',
       description:
@@ -123,7 +124,7 @@ export const translations = {
       eyebrow: 'Featured Initiatives',
       title: 'Find a cause close to you',
       description:
-        'A glimpse of the kind of community initiatives ATHAR will bring together. Examples shown are for demonstration.',
+        'A glimpse of the community initiatives ATHAR brings together across Egypt.',
       filterLabel: 'Choose a cause to explore',
       viewDetails: 'View Details',
       viewAll: 'View all initiatives',
@@ -274,6 +275,9 @@ export const translations = {
       benefitJoin: 'Join community initiatives across Egypt',
       benefitTrack: 'Keep every initiative you joined in one place',
       benefitLanguage: 'Use ATHAR in English or Arabic',
+      passwordNoticeTitle: 'Important!',
+      passwordNoticeText:
+        'ATHAR is a graduation-project prototype and its account security has not been independently audited. Never use a real password that you use on other sites.',
       allRequired: 'All fields are required.',
       showPassword: 'Show password',
       passwordHint: { one: 'At least {count} character.', other: 'At least {count} characters.' },
@@ -343,7 +347,7 @@ export const translations = {
     },
     join: {
       guestTitle: 'Want to take part?',
-      guestText: 'Log in or create a free demo account to join this initiative.',
+      guestText: 'Log in or create a free account to join this initiative.',
       loginToJoin: 'Log in to join',
       createAccount: 'Create an account',
       title: 'Join this initiative',
@@ -506,6 +510,7 @@ export const translations = {
       switchToLightMode: 'التبديل إلى الوضع الفاتح',
     },
     hero: {
+      eyebrow: 'منصة التطوع والمبادرات المجتمعية',
       titleLead: 'اصنع فرقًا..',
       titleAccent: 'واترك أثرًا.',
       description:
@@ -530,7 +535,7 @@ export const translations = {
       eyebrow: 'مبادرات مميزة',
       title: 'اعثر على قضية قريبة منك',
       description:
-        'لمحة عن نوع المبادرات المجتمعية التي ستجمعها ATHAR. الأمثلة المعروضة لأغراض العرض فقط.',
+        'لمحة عن المبادرات المجتمعية التي تجمعها ATHAR في أنحاء مصر.',
       filterLabel: 'اختر المجال الذي تهتم به',
       viewDetails: 'عرض التفاصيل',
       viewAll: 'عرض كل المبادرات',
@@ -702,6 +707,9 @@ export const translations = {
       benefitJoin: 'انضم إلى مبادرات مجتمعية في أنحاء مصر',
       benefitTrack: 'تابع كل المبادرات التي انضممت إليها في مكان واحد',
       benefitLanguage: 'استخدم ATHAR بالعربية أو الإنجليزية',
+      passwordNoticeTitle: 'تنبيه مهم!',
+      passwordNoticeText:
+        'ATHAR نموذج أولي لمشروع تخرج، ولم تخضع حماية الحسابات فيه لمراجعة أمنية مستقلة. لا تستخدم أبدًا كلمة مرور حقيقية تستخدمها في مواقع أخرى.',
       allRequired: 'جميع الحقول مطلوبة.',
       showPassword: 'إظهار كلمة المرور',
       passwordHint: {
@@ -794,7 +802,7 @@ export const translations = {
     },
     join: {
       guestTitle: 'ترغب في المشاركة؟',
-      guestText: 'سجّل الدخول أو أنشئ حسابًا تجريبيًا مجانيًا للانضمام إلى هذه المبادرة.',
+      guestText: 'سجّل الدخول أو أنشئ حسابًا مجانيًا للانضمام إلى هذه المبادرة.',
       loginToJoin: 'سجّل الدخول للانضمام',
       createAccount: 'أنشئ حسابًا',
       title: 'انضم إلى هذه المبادرة',

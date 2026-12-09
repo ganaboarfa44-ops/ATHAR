@@ -706,6 +706,16 @@
   }
 }
 
+/* Narrow phones (English only): keep the hero eyebrow pill on one line */
+@media (max-width: 400px) {
+  :root[lang='en'] .hero .eyebrow--pill {
+    gap: 0.4rem;
+    padding-inline: 0.75rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.01em;
+  }
+}
+
 @media (max-width: 560px) {
   .hero__actions {
     flex-direction: column;
@@ -761,7 +771,8 @@
 }
 .stats__grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  /* minmax(0, 1fr): columns stay equal and never grow wider than the card */
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 1rem;
 }
 .stat {
@@ -805,7 +816,16 @@
 }
 @media (max-width: 860px) {
   .stats__grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* Phones with two columns: slightly tighter tiles and numbers so long values ("18,000+") fit */
+@media (min-width: 380.02px) and (max-width: 480px) {
+  .stat {
+    padding: 1rem;
+  }
+  .stat__value {
+    font-size: clamp(1.5rem, 6.5vw, 1.9rem);
   }
 }
 @media (max-width: 380px) {

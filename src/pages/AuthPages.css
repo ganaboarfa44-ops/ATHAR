@@ -94,6 +94,7 @@
 }
 
 .auth__reason,
+.auth__demo,
 .auth__alert {
   display: flex;
   align-items: flex-start;
@@ -103,6 +104,7 @@
   font-size: 0.9rem;
 }
 .auth__reason .icon,
+.auth__demo .icon,
 .auth__alert .icon {
   flex-shrink: 0;
   margin-top: 0.2rem;
@@ -111,6 +113,12 @@
   background: var(--teal-50);
   color: var(--teal-text);
   font-weight: 600;
+}
+/* Password safety warning shown on Log in and Register */
+.auth__demo {
+  background: var(--orange-50);
+  border: 1px dashed rgb(233 154 82 / 0.7);
+  color: var(--orange-700);
 }
 .auth__alert {
   background: #fbeceb;

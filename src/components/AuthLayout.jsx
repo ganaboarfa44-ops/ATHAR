@@ -88,6 +88,13 @@ export default function AuthLayout({ titleId, eyebrow, title, description, notic
 
             {notice}
 
+            <div className="auth__demo" role="note">
+              <Icon name="info" size={18} />
+              <p>
+                <strong>{t('auth.passwordNoticeTitle')}</strong> {t('auth.passwordNoticeText')}
+              </p>
+            </div>
+
             {children}
           </section>
         </div>

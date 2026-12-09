@@ -163,6 +163,10 @@ export function AuthProvider({ children }) {
           registrationCounts: { ...current.registrationCounts, ...result.counts },
         }))
         writeJSON(STORAGE_KEYS.authVersion, Date.now())
+      } else {
+        // The server refused (e.g. the initiative became full or ended while this
+        // page was open): reload the latest state so the page stops offering Join.
+        void refresh()
       }
       return result
     },

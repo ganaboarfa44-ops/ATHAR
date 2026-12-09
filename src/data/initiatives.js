@@ -1,7 +1,8 @@
 /**
- * SAMPLE initiatives used for demonstration only.
+ * SAMPLE initiatives (prototype data) used for demonstration only.
  * They are illustrative examples — not real organizations or active,
- * scheduled volunteering opportunities. The UI labels them as samples.
+ * scheduled volunteering opportunities. The interface does not label them;
+ * the README explains that all initiative content and statistics are demo data.
  *
  * Text fields are bilingual ({ en, ar }) and resolved with `pick()` from
  * useLanguage(). `category` is a key into translations.categories and
