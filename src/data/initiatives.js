@@ -244,5 +244,5 @@ export const demoStats = [
   { id: 'initiatives', value: 120, suffix: '+', icon: 'sparkles' },
   { id: 'volunteers', value: 3500, suffix: '+', icon: 'users' },
   { id: 'hours', value: 18000, suffix: '+', icon: 'clock' },
-  { id: 'governorates', value: 15, suffix: '', icon: 'map' },
+  { id: 'governorates', value: 27, suffix: '', icon: 'map' },
 ]
