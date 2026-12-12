@@ -1,8 +1,8 @@
 export const TEAM_MEMBERS = [
-  'Jana Mohamed Arafa',
+  'Jana Mohamed',
   'Felopater Fawzy Nageb Semaan',
-  'Hagar Emad Mahmoud Abdellateef',
+  'Hagar Emad',
   'Khaled Hosny Masoud Goher',
-  'Mohamed Al basyoune Al mohamedy Mahros',
+  'Mohamed Elbasyoune',
   'Mohamed mostafa mohamed mordy elkholy',
 ]
